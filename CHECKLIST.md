@@ -35,3 +35,9 @@
 ## Gemini credential check
 - [x] Demo Gemini key configured only in ignored local .env and app switched to Gemini provider.
 - [ ] Gemini API generation blocked by 429 RESOURCE_EXHAUSTED from Google for gemini-2.5-flash. Chat fails closed with 503 when moderation is unavailable. AI commentary and general Q&A cannot pass the live provider check until project quota is available.
+
+## Pre-launch recheck
+- [x] Local Google Client ID configured and served by the app. Google still rejects http://localhost:3000. Add that exact URL under Authorized JavaScript origins for the same client, then verify again. Add the Render origin after deployment.
+- [x] Browser smoke test previously confirmed live pitch animation and navigation at 390 px.
+- [ ] Gemini accepted an isolated request, but repeated calls returned HTTP 429 and in-app moderation and general Q&A returned 503. Verify sustainable quota for commentary, chat, and Q&A before marking AI ready.
+- [ ] Confirm Render secrets, public health and authenticated flows, then run the 50-client test against the public URL.
