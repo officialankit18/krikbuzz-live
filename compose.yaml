@@ -1,0 +1,24 @@
+services:
+  redis:
+    image: redis:7-alpine
+  primary:
+    build: .
+    ports: ["3000:3000"]
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+      PORT: 3000
+      REDIS_URL: redis://redis:6379
+    volumes: ["cricket:/data"]
+    depends_on: [redis]
+  replica:
+    build: .
+    command: ["node", "replica.js"]
+    ports: ["3001:3001"]
+    environment:
+      PORT: 3001
+      PRIMARY_URL: http://primary:3000
+      REDIS_URL: redis://redis:6379
+    depends_on: [redis, primary]
+volumes:
+  cricket:

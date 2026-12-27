@@ -20,9 +20,12 @@ function paint(s){
  $('upcoming').textContent=next.over>20?'Prediction window opens at the innings break.':'How many runs in over '+next.over+'?';
  for(const button of $('buckets').children)button.disabled=next.over>20;
 }
+let replaying=true, replayScore;
 function delivery(b){
  if(b.seq<=seq)return;
- seq=b.seq;paint(b.score);
+ seq=b.seq;
+ if(replaying)replayScore=b.score;
+ else {paint(b.score);window.animateDelivery(b);localStorage.score=JSON.stringify(b.score);}
  if(!rows.size)$('balls').replaceChildren();
  const item=document.createElement('li'), chip=document.createElement('span'), desc=document.createElement('div'), meta=document.createElement('small');
  item.className='delivery';chip.className='chip'+(b.wicket||b.runs>=4?' boundary':'');
@@ -31,7 +34,6 @@ function delivery(b){
  meta.textContent='Over '+b.over+' · '+b.batter+' · #'+seq;
  desc.append(meta);item.append(chip,desc);$('balls').prepend(item);rows.set(seq,desc);
  if(rows.size>40){rows.delete(rows.keys().next().value);$('balls').lastChild.remove();}
- localStorage.score=JSON.stringify(b.score);
 }
 function list(id,items,format,empty){
  const nodes=(items.length?items.map(format):[empty]).map(text=>{const li=document.createElement('li');li.textContent=text;return li;});
@@ -43,11 +45,13 @@ function showChats(){list('messages',chats,x=>x.name+' · '+x.text,'Start the ma
 async function sync(){
  try{
  if(!seq){const data=await api('/api/matches');const m=data.matches[0];paint(m.score);seq=Math.max(0,m.seq-40);}
+ replaying=true;replayScore=null;
  socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?matchId=demo&since='+seq);
  socket.onmessage=async e=>{
  const m=JSON.parse(e.data);
  if(m.type==='ball')delivery(m);
  if(m.type==='ready'){
+ replaying=false;if(replayScore){paint(replayScore);localStorage.score=JSON.stringify(replayScore);}
  $('connection').textContent='Live now';
  try{const [board,history]=await Promise.all([api(base+'leaderboard'),api(base+'chat')]);leaders(board.entries);chats=Array.from(new Map([...history.messages,...chats].map(x=>[x.id,x])).values()).sort((a,b)=>a.id-b.id).slice(-80);showChats();}catch{$('chatResult').textContent='Could not load fan zone.';}
  }
@@ -74,3 +78,17 @@ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(Speech){$('voice').hidden=false;$('voice').onclick=()=>{const rec=new Speech();rec.lang='en-IN';rec.onresult=e=>{$('ask').elements.question.value=e.results[0][0].transcript;};rec.onerror=()=>$('askResult').textContent='Microphone unavailable. Type your question.';rec.start();};}
 sync();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if('PushManager' in window && 'serviceWorker' in navigator){
+ $('alerts').hidden=false;
+ $('alerts').onclick=async()=>{
+  if(!token){$('modal').showModal();return;}
+  try{
+   if(await Notification.requestPermission()!=='granted')throw Error('Allow notifications in your browser to receive alerts.');
+   const reg=await navigator.serviceWorker.ready;
+   const {publicKey}=await api('/api/push');
+   const key=Uint8Array.from(atob(publicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+   const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+   await api('/api/push',sub.toJSON());$('alertStatus').textContent='Wicket alerts enabled.';
+  }catch(e){$('alertStatus').textContent=e.message;}
+ };
+}

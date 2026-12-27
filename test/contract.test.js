@@ -1,3 +1,4 @@
+import http from 'node:http';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
@@ -9,7 +10,18 @@ import {WebSocket} from 'ws';
 test('API contract, permissions, over scoring, ordered replay and 50-client fanout', {timeout:30000}, async t=>{
  const dir=mkdtempSync(join(tmpdir(),'krikbuzz-'));
  const port=38000+Math.floor(Math.random()*12000);
- const child=spawn(process.execPath,['server.js'],{env:{...process.env,PORT:String(port),DATA_DIR:dir,ADMIN_EMAIL:'admin@test.local',ADMIN_PASSWORD:'test-admin-123',LLM_API_KEY:''}});
+ const provider=http.createServer(async(req,res)=>{
+  let raw='';for await(const chunk of req)raw+=chunk;
+  const {messages}=JSON.parse(raw);
+  const prompt=messages[0].content, input=JSON.parse(messages[1].content);
+  let content='unknown';
+  if(prompt.startsWith('Write one short'))content=input.wicket?'The batter is out.':input.wide?'A wide delivery.':input.runs+' runs on the board.';
+  if(prompt.startsWith('Moderate'))content=input==='Mock blocked phrase'?'BLOCK':'ALLOW';
+  if(prompt.startsWith('Select the single') && input.question.includes('top scorer'))content='top';
+  res.setHeader('Content-Type','application/json');res.end(JSON.stringify({choices:[{message:{content}}]}));
+ });
+ provider.listen(0,'127.0.0.1');await once(provider,'listening');t.after(()=>provider.close());
+ const child=spawn(process.execPath,['server.js'],{env:{...process.env,PORT:String(port),DATA_DIR:dir,ADMIN_EMAIL:'admin@test.local',ADMIN_PASSWORD:'test-admin-123',LLM_API_KEY:'test-fixture',LLM_BASE_URL:'http://127.0.0.1:'+provider.address().port}});
  const sockets=[];
  t.after(async()=>{for(const ws of sockets)ws.terminate();const closed=once(child,'close');child.kill();await closed;rmSync(dir,{recursive:true,force:true});});
  await once(child.stdout,'data');
@@ -30,6 +42,7 @@ test('API contract, permissions, over scoring, ordered replay and 50-client fano
  assert.equal((await call(match+'predictions',pred,fan.token)).status,409);
  await new Promise(r=>setTimeout(r,80));
  const {balls}=await call(match+'balls?since=0');
+ assert.ok(balls.some(b=>/on the board|The batter is out|A wide delivery/.test(b.commentary)));
  const seqs=balls.map(b=>b.seq);
  for(const feed of feeds){assert.deepEqual(feed.map(b=>b.seq),seqs);assert.ok(feed.every(b=>b.received-b.createdAt<1000));}
  const total=balls.filter(b=>b.over===1).reduce((s,b)=>s+b.runs,0);
@@ -38,7 +51,7 @@ test('API contract, permissions, over scoring, ordered replay and 50-client fano
  assert.equal(ball.score.runs,balls.reduce((s,b)=>s+b.runs,0));
  const replay=await new Promise(resolve=>{const ws=new WebSocket(url.replace('http:','ws:')+'/ws?matchId=demo&since=2');sockets.push(ws);const received=[];ws.on('message',raw=>{const m=JSON.parse(raw);if(m.type==='ball')received.push(m.seq);if(m.type==='ready')resolve(received);});});
  assert.deepEqual(replay,seqs.filter(s=>s>2));
- assert.equal((await call(match+'chat',{text:'idiot'},fan.token)).status,422);
+ assert.equal((await call(match+'chat',{text:'Mock blocked phrase'},fan.token)).status,422);
  for(let i=0;i<4;i++)assert.equal((await call(match+'chat',{text:'Great over'},fan.token)).status,201);
  assert.equal((await call(match+'chat',{text:'Again'},fan.token)).status,429);
  assert.match((await call(match+'ask',{question:'Who is the top scorer?'},fan.token)).answer,/runs/);

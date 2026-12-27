@@ -20,3 +20,12 @@ See CHECKLIST.md for tested and pending features and ARCHITECTURE.md for the wal
 An always-live T20 match centre streams sequenced deliveries and replays missed balls after reconnects.
 Fans predict over totals, follow the leaderboard and chat alongside the score.
 The match assistant answers from stored innings facts and supports ball commentary and innings highlights.
+
+## AI and animation update
+For local AI, install Ollama and pull `qwen3.5:2b`, then set `LLM_PROVIDER=ollama` and `LLM_MODEL=qwen3.5:2b` in .env. Ollama must be running at 127.0.0.1:11434. For hosted AI use the API settings above. The animation follows new live deliveries; replay does not animate historical balls. The simulator remains on a three-second interval to meet the brief.
+
+## Redis and push
+`compose.yaml` describes a primary, Redis and a socket replica. The primary owns SQLite and the simulator. Replicas forward HTTP and replay to the primary and subscribe to Redis. Supply a .env file before running Docker Compose. Push alerts require HTTPS or localhost and browser support. Configure VAPID_SUBJECT with a contact email for production. Push keys are stored in the database.
+
+## Live checks
+Run `npm run test:live -- https://your-host.example` to check 50 connections and replay. The latency measurement uses server and client clocks, which must be synchronized. See CHECKLIST.md for verification status.
