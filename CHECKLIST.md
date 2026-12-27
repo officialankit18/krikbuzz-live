@@ -28,7 +28,7 @@
 - [x] Every ball is stored with an increasing sequence.
 - [x] Runs, wickets, legal balls, overs and run rate are maintained in the delivery score snapshot.
 - [x] Wide deliveries do not count as legal balls.
-- [~] SQLite state loads from disk at restart. Restart recovery has not had an end-to-end test.
+- [x] An end-to-end restart test verifies the stored score, sequence, leaderboard, chat and admin session. The next delivery continues the sequence.
 - [x] Schedule, results and points table show the simulated series at `/api/series/demo`.
 
 ## M3 Realtime
@@ -43,12 +43,12 @@
 - [x] Once an over begins, its prediction is locked.
 - [x] Database unique constraint prevents a second prediction per fan and over.
 - [x] Completed overs score the stored prediction and update the leaderboard.
-- [~] Contract test verifies an awarded result. Dedicated tests for all correct, adjacent and distant bucket outcomes are pending.
+- [x] A deterministic over verifies 10 points for the correct bucket, 3 for the adjacent bucket and 0 for the distant bucket. Concurrent duplicate submissions result in one saved entry.
 
 ## M5 Fan chat
 - [x] Match chat stored in SQLite and broadcast over WebSocket.
 - [x] Per-user limit is five messages in ten seconds.
-- [x] Abuse rejection responds with HTTP 422 and is covered in the contract test fixture.
+- [x] Abuse rejection responds with HTTP 422 and the blocked message stays out of stored chat. Both checks use the contract test fixture.
 - [~] Gemini moderation is implemented. Repeated Gemini calls hit HTTP 429, so sustained real-provider moderation is not verified. Provider failures return 503 and block chat.
 
 ## M6 AI
@@ -57,7 +57,7 @@
 - [x] Ask answers top scorer directly from stored batting runs.
 - [x] Other questions use a model-selected key among server-computed facts and an explicit unknown answer.
 - [~] Gemini support is implemented. A demo Gemini request succeeded once. Subsequent calls hit HTTP 429, so ongoing AI commentary, moderation and general Q&A need quota verification.
-- [~] Innings summary selects and validates three stored delivery IDs. Gemini runtime and end-to-end delivery have not been verified.
+- [x] The mock-provider end-to-end test receives exactly three innings highlights over WebSocket, derived from stored deliveries.
 
 ## M7 Product quality
 - [x] Responsive mobile scoreboard and ball feed.
@@ -66,27 +66,27 @@
 - [x] Visible reconnect state and last-score browser cache.
 - [x] Keyboard focus styles and labelled controls are present.
 - [x] Reduced-motion preference is supported.
-- [~] Mobile browser smoke test found no JavaScript errors. A complete screen-reader walkthrough is pending.
+- [~] Mobile Chromium verified opening and closing sign-in using the keyboard. A complete screen-reader walkthrough is pending.
 - [x] Bat and ball animation, match score animation and match navigation work in local browser checks.
 
 ## Good to have
 - [~] Redis primary and socket replica code and Compose setup are present. Two-instance Redis integration test is pending.
-- [~] Innings-end summary implementation is present. Verify with an active Gemini quota.
+- [~] Innings-end summary passes with a mock provider. Verification against Gemini remains blocked by HTTP 429.
 
 ## Bonus
 - [~] Wicket push subscription and notification code are present. HTTPS and device verification are pending.
-- [~] Installable PWA manifest and service worker are present. Installation testing is pending.
-- [~] Static UI assets cache offline. Offline scorecard behavior has not been verified.
+- [x] Chromium reported no PWA installability errors in a fresh browser profile.
+- [x] Mobile Chromium reloaded the app offline and showed its last saved score.
 - [~] Browser voice question input is present. Target-device testing is pending.
 
 ## Testing and submission
 - [x] API contract test passes locally with a mock AI provider.
 - [x] Reconnect replay and 50-client local test pass.
-- [~] Score and prediction tests pass for covered cases. Full three-bucket scoring coverage remains pending.
+- [x] Score persistence and all three prediction point outcomes pass locally.
 - [ ] Public-link mandatory feature test and incognito walkthrough.
 - [x] Public GitHub repository created after the brief opened.
-- [x] `.env` is ignored and was not committed. Repo and history still need final secrets audit.
-- [x] README includes setup, `.env.example`, feature notes and AI usage. Dedicated safe test-login instructions remain limited to disposable contract tests.
+- [x] `.env` is ignored. A scan of 64 historical Git blobs found no current configured secrets or recognizable credential patterns.
+- [x] README includes setup, environment variables, local test logins, feature notes and AI usage.
 - [x] `ARCHITECTURE.md` includes diagram, data model and trade-offs.
 - [~] Render Blueprint sets a paid always-on service, persistent disk and health endpoint. Render deployment and confirmed availability through 31 January are pending.
 - [x] Three-line submission draft is in README.

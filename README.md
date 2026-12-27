@@ -5,7 +5,7 @@ A mobile cricket match centre with an always-running India vs Australia T20 simu
 Use Node 24. From the repository root run `npm ci`, copy `.env.example` to `.env`, replace the example admin password and run `npm start`. Open http://localhost:3000. The simulator produces one delivery every three seconds and resumes from SQLite after a restart. Run `npm test` for the local contract suite.
 
 ## Accounts
-Create a fan login using **Sign in → Create account**. For local admin testing, use ADMIN_EMAIL and ADMIN_PASSWORD from your private environment on the first run. Admin credentials are inserted only if that email is unused. Automated tests create disposable fan and admin accounts in a temporary database.
+Create a fan login using **Sign in → Create account**. For local admin testing, use ADMIN_EMAIL and ADMIN_PASSWORD from your private environment on the first run. Admin credentials are inserted only if that email is unused. Automated tests create disposable fan and admin accounts in a temporary database. For a manual local fan test, register `fan@example.test` with a password of your choice. For an admin test, use the email and password from your private local environment. Supply your own production administrator credentials on Render.
 
 ## Configuration
 PORT selects the HTTP port. DATA_DIR must point to durable storage. Set LLM_PROVIDER=gemini, LLM_API_KEY and LLM_MODEL for Gemini. Set GOOGLE_CLIENT_ID for Google sign-in. Register the Render URL as an authorized origin in Google Cloud. Without credentials, deliveries have factual template commentary, questions support a small fixed vocabulary, and chat has only a basic word filter. With a configured provider, failed moderation requests return 503. Never commit the environment file.
