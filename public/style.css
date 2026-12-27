@@ -11,3 +11,45 @@ h1{max-width:690px;font-weight:850}h1 em{color:#c96657}.total{font-variant-numer
 #buckets button{flex:1;padding:10px 5px;background:#fff9;color:#26375c;border:1px solid #fff}#buckets button:hover{background:#fff}
 #googleButton{display:flex;justify-content:center;margin:14px 0}#modal h2{font-size:28px}#balls li:first-child{border-top:0}.chip{font-variant-numeric:tabular-nums}
 @media(max-width:700px){header{width:100%;border-radius:0;padding:12px 4%}.hero{min-height:0}.hero::after{width:200px;height:200px;top:-120px}.pitch{z-index:1}}
+/* Match centre refresh */
+html{scroll-padding-top:106px}
+body{background:radial-gradient(circle at 9% 4%,#dce9fc 0,transparent 28%),radial-gradient(circle at 92% 14%,#fde4db 0,transparent 27%),#f5f6fb}
+header{gap:18px}
+header nav{display:flex;gap:4px;align-items:center}
+header nav a{white-space:nowrap;padding:9px 12px;border-radius:16px;font-size:13px;color:#34435e;transition:background .25s,transform .25s,color .25s}
+header nav a:hover,header nav a:focus-visible{background:#dceaff;color:#194a91;transform:translateY(-2px)}
+header nav a.active{background:#e8e7fb;color:#193f8e}
+.brand{white-space:nowrap}
+.hero{padding:42px 5%;min-height:385px;background:linear-gradient(120deg,#ecebff 0%,#b3cef4 48%,#8db9f0 100%);box-shadow:0 28px 75px #4c75ad2a}
+.heroContent{max-width:58%}
+.hero .kicker{margin-top:24px}
+.hero h1{line-height:1.04}
+.tag{box-shadow:0 4px 18px #2748791a}
+.tag i,.pitch-live span{animation:livePulse 1.7s ease-in-out infinite}
+.pitch{width:39%;right:3.5%;bottom:12%;z-index:1;border-radius:24px;background:linear-gradient(140deg,#f0ecf8,#dce9fa);border:1px solid #fff;box-shadow:0 20px 45px #284c7c40;transition:transform .35s,box-shadow .35s}
+.pitch:hover{transform:translateY(-5px) rotate(-.6deg);box-shadow:0 28px 52px #284c7c50}
+.pitch-top{height:35px;padding:0 15px;display:flex;align-items:center;justify-content:space-between;color:#334766;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.pitch-live{display:flex;align-items:center;gap:7px}.pitch-live span{width:7px;height:7px;border-radius:50%;background:#ef755c;box-shadow:0 0 0 4px #ffb4a775}
+.pitch figcaption{min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 16px;font-size:14px;font-weight:700}
+#pitchResult{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#d6e4fb;color:#27437b;font-size:14px}
+#pitchResult.wicket{background:#f18676;color:white}#pitchResult.boundary{background:#ffc09f;color:#59382f}
+.pitch-progress{height:3px;background:#fff8;overflow:hidden}.pitch-progress span{display:block;width:100%;height:100%;background:linear-gradient(90deg,#5287d4,#f5b69e);transform:scaleX(0);transform-origin:left}
+.panel{transition:transform .3s,box-shadow .3s}.panel:hover{transform:translateY(-2px);box-shadow:0 15px 40px #25376116}
+.ball-enter{animation:ballEnter .4s ease-out both}.score-pop{animation:scorePop .45s ease-out}.result-pop{animation:scorePop .45s ease-out}
+@keyframes livePulse{50%{opacity:.45;box-shadow:0 0 0 7px #66b59533}}
+@keyframes ballEnter{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scorePop{40%{transform:scale(1.1)}to{transform:scale(1)}}
+@media(max-width:1050px){header{flex-wrap:wrap}header nav{order:3;width:100%;overflow:auto;scrollbar-width:none}header nav::-webkit-scrollbar{display:none}}
+@media(max-width:700px){header nav{display:flex;order:3;margin-top:3px}header nav a{font-size:12px;padding:7px 10px}.hero{padding:25px;min-height:0}.heroContent{max-width:100%}.pitch{position:relative;right:auto;bottom:auto;width:100%;margin-top:24px}.pitch canvas{max-height:none;object-fit:contain}.metrics{flex-wrap:wrap}.panel:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.grid{align-items:start}
+#feed{min-height:480px}
+#feed ol{max-height:350px;overflow:auto;scrollbar-color:#c5cfe6 transparent}
+#feed li{transition:background .2s;padding-left:2px}
+#feed li:hover{background:#f5f6fd}
+#community .panel{min-height:280px}
+#community form{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px}
+#community form label{grid-column:1/-1}
+#community form input{margin-bottom:0}
+#community form button{justify-self:start}
+@media(max-width:700px){#feed{min-height:0}#community .panel{min-height:0}header nav{mask-image:linear-gradient(90deg,#000 0%,#000 88%,transparent 100%);padding-right:18px}}

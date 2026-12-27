@@ -36,12 +36,45 @@ function draw(t,ball) {
   else {const u=(t-.62)/.38;const hit=ball.legal&&!ball.wicket&&ball.runs>0;x=305+(hit?-225:54)*u;y=123+(hit?-90*Math.sin(u*Math.PI):28*u);}
   dot(x,y,4.2,'#ad3e41');stroke([[x-1.7,y+1.7],[x+1.7,y-1.7]],'#ffdcc8',1);
 }
-window.animateDelivery=ball=>{
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const pitchResult = document.getElementById('pitchResult');
+const pitchProgress = document.getElementById('pitchProgress');
+let lastBall = null;
+let idleStart = performance.now();
+function setResult(ball) {
+  const label = ball.wicket ? 'W' : !ball.legal ? 'WD' : ball.runs === 0 ? '●' : '+' + ball.runs;
+  pitchResult.textContent = label;
+  pitchResult.className = ball.wicket ? 'wicket' : ball.runs >= 4 ? 'boundary' : '';
+}
+window.animateDelivery = ball => {
+  lastBall = ball;
   cancelAnimationFrame(frame);
-  document.getElementById('pitchCaption').textContent=ball.batter+' · '+(ball.wicket?'Wicket':!ball.legal?'Wide':ball.runs===0?'Dot ball':ball.runs+' run'+(ball.runs===1?'':'s'));
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){draw(1,ball);return;}
-  const start=performance.now();
-  function step(now){const t=Math.min(1,(now-start)/2700);draw(t,ball);if(t<1)frame=requestAnimationFrame(step);}
-  frame=requestAnimationFrame(step);
+  document.getElementById('pitchCaption').textContent = ball.batter + ' · ' + (ball.wicket ? 'Wicket!' : !ball.legal ? 'Wide ball' : ball.runs === 0 ? 'Dot ball' : ball.runs + ' run' + (ball.runs === 1 ? '' : 's'));
+  setResult(ball);
+  pitchResult.classList.remove('result-pop');
+  void pitchResult.offsetWidth;
+  pitchResult.classList.add('result-pop');
+  if (reducedMotion.matches) {
+    draw(1, ball);
+    pitchProgress.style.transform = 'scaleX(1)';
+    return;
+  }
+  const start = performance.now();
+  function step(now) {
+    const t = Math.min(1, (now - start) / 2700);
+    pitchProgress.style.transform = 'scaleX(' + t + ')';
+    draw(t, ball);
+    if (t < 1) frame = requestAnimationFrame(step);
+    else idleStart = now;
+  }
+  frame = requestAnimationFrame(step);
 };
-draw(0,null);
+function idle(now) {
+  if (!lastBall && !reducedMotion.matches) {
+    draw(0, null);
+    const phase = (now - idleStart) / 1000;
+    dot(180 + Math.sin(phase * 1.4) * 14, 143 + Math.sin(phase * 2.5) * 2, 4, '#ad3e41');
+  }
+  if (!lastBall) frame = requestAnimationFrame(idle);
+}
+frame = requestAnimationFrame(idle);

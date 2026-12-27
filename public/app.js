@@ -10,9 +10,11 @@ async function api(url,data){
 }
 function paint(s){
  state=s;
- $('score').textContent=s.runs+' / '+s.wickets;
+ const scoreNode=$('score');
+ if(scoreNode.textContent!==s.runs+' / '+s.wickets){scoreNode.textContent=s.runs+' / '+s.wickets;scoreNode.classList.remove('score-pop');void scoreNode.offsetWidth;scoreNode.classList.add('score-pop');}
  $('batting').textContent=(s.innings%2?'India':'Australia')+' batting · Innings '+(s.innings%2?1:2);
  $('overs').textContent=Math.floor(s.legalBalls/6)+'.'+s.legalBalls%6;
+ $('pitchOver').textContent='OVER '+$('overs').textContent;
  $('rate').textContent=(s.legalBalls?s.runs*6/s.legalBalls:0).toFixed(2);
  $('target').textContent=s.target||'—';
  const end=s.wickets>=10||s.legalBalls>=120||(s.target&&s.runs>=s.target);
@@ -32,7 +34,7 @@ function delivery(b){
  chip.textContent=b.wicket?'W':b.legal?b.runs:'Wd';
  desc.textContent=b.commentary||(b.wicket?'Wicket':!b.legal?'Wide ball':b.runs+' run'+(b.runs===1?'':'s'));
  meta.textContent='Over '+b.over+' · '+b.batter+' · #'+seq;
- desc.append(meta);item.append(chip,desc);$('balls').prepend(item);rows.set(seq,desc);
+ desc.append(meta);item.append(chip,desc);if(!replaying)item.classList.add('ball-enter');$('balls').prepend(item);rows.set(seq,desc);
  if(rows.size>40){rows.delete(rows.keys().next().value);$('balls').lastChild.remove();}
 }
 function list(id,items,format,empty){
@@ -105,3 +107,15 @@ if('PushManager' in window && 'serviceWorker' in navigator){
   document.head.append(script);
  }catch{}
 })();
+const links=[...document.querySelectorAll('header nav a')];
+const observed=links.map(link=>document.querySelector(link.getAttribute('href'))).filter(Boolean);
+const navObserver=new IntersectionObserver(entries=>{
+ const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+ if(!visible)return;
+ for(const link of links){
+  const active=link.hash==='#'+visible.target.id;
+  link.classList.toggle('active',active);
+  if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
+ }
+},{rootMargin:'-20% 0px -55% 0px',threshold:[0,.25,.5]});
+observed.forEach(section=>navObserver.observe(section));
