@@ -13,3 +13,11 @@ Checked items have local evidence. Live-link evaluation is pending.
 - [ ] Wicket push notifications.
 - [ ] Offline scorecard and voice question capture implemented, device checks pending.
 - [ ] Public incognito smoke test, final URLs and availability through 31 January.
+
+## Submission recheck
+- [x] Public repository creation date is 27 December 2026, after the brief unlocked. README, architecture notes and environment example are tracked.
+- [x] Re-ran the local contract suite successfully. The latency assertion measures delivery after a local commit with 50 local clients.
+- [ ] Public URL: repository homepage empty, no GitHub deployment records, no separate live URL supplied.
+- [ ] Commentary currently selects a prewritten line from two options. Verify the brief's generated-commentary requirement before marking M6 complete.
+- [ ] Independently exercise restart persistence, all three prediction point outcomes and screen-reader navigation.
+- [ ] Verify production test credentials, repository history for secrets, final three-line submission and walkthrough readiness.
