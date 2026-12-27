@@ -1,45 +1,34 @@
-# Evaluation checklist
+# Krikbuzz Live launch checklist
 
-## Verified locally
-- [x] API contract, signup/login, roles and admin simulation.
-- [x] Stored scores, legal ball counts, prediction locking and scoring in contract tests.
-- [x] 50 simultaneous local clients, ordered replay and reconnect. Run `npm run test:live -- http://localhost:3000` against a running server.
-- [x] Real local Ollama model generated delivery commentary and moderated friendly and abusive chat.
-- [x] Mobile layout and live scoreboard previously loaded in headless Chromium.
+## Local verification
+- [x] Health endpoint and signup/login, fan/admin permissions.
+- [x] Sequenced ball storage and score calculation, including legal balls.
+- [x] Predictions lock, one entry per fan and leaderboard points in contract tests.
+- [x] 50 local WebSocket clients and reconnect replay. Latest run observed 12 ms max latency. A single machine run does not establish public-load latency.
+- [x] Match animation, eight navigation items, schedule, results and standings. Mobile browser loaded schedule and standings without console errors.
+- [x] Demo fixtures report simulated times and outcomes from stored innings. There is no official fixture feed.
 
-## Implemented, verification pending
-- [ ] Bat and ball animation on each live delivery, with reduced-motion support.
-- [ ] AI Q&A with stored facts. Verify top scorer and unsupported questions with the deployed provider.
-- [ ] Redis primary and replica configuration. Requires a running Redis service for integration testing.
-- [ ] Three-highlight innings summaries with the configured model.
-- [ ] Push notifications for wickets. Requires HTTPS and browser permission.
-- [ ] Offline scorecard and voice input. Verify on target mobile browsers.
-- [ ] Keyboard and screen reader walkthrough.
-- [ ] Restart persistence and full prediction bucket coverage.
+## Provider checks
+- [x] Gemini Client ID configuration is present locally.
+- [x] Gemini accepted one generation request.
+- [ ] Google rejects localhost until `http://localhost:3000` is added under Authorized JavaScript origins.
+- [ ] Repeated Gemini calls were rate limited with HTTP 429. App moderation and general questions returned HTTP 503. Confirm enough Gemini quota for sustained commentary, moderation and Q&A.
+- [ ] Test Google sign-in after the localhost origin is authorized.
+- [ ] Test Google sign-in again with the deployed Render origin.
 
-## Deployment
-- [x] Public GitHub repository created after the brief unlocked.
-- [x] README, architecture, environment example and local tests.
-- [ ] Always-on public hosting with persistent storage and AI credentials.
-- [ ] Run the 50-client test against the public URL and verify incognito flows.
-- [ ] Keep hosting available through 31 January.
+## Render launch
+- [x] Render Blueprint defines a paid web service, persistent disk and `/api/health`.
+- [ ] Deploy the Blueprint and set `LLM_API_KEY`, `GOOGLE_CLIENT_ID`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `VAPID_SUBJECT` in Render.
+- [ ] Test the public health endpoint, incognito signup/sign-in, predictions, chat and Ask the match.
+- [ ] Run `npm run test:live -- https://your-service.onrender.com` against the public URL.
+- [ ] Verify restart persistence and keep the paid instance available through 31 January.
 
-## Latest implementation
-- [x] Gemini generateContent support and Google ID token verification implemented.
-- [x] Render Blueprint includes a persistent disk and /api/health.
-- [ ] External ping workflow pending because the connected GitHub token lacks workflow permission. Render health check is configured.
-- [x] 50-client localhost run and reconnect passed again after animation changes.
-- [ ] Gemini API key and Google OAuth Client ID provisioned and verified.
-- [ ] Render account linked, Blueprint deployed and live URL tested.
+## Optional work
+- [ ] Run two-instance Redis integration.
+- [ ] Verify push alerts on HTTPS and a supported mobile browser.
+- [ ] Verify offline scorecard and voice input on mobile.
+- [ ] Complete keyboard and screen-reader walkthrough.
+- [ ] Verify AI three-highlight innings summary with enough provider quota.
 
-## Gemini credential check
-- [x] Demo Gemini key configured only in ignored local .env and app switched to Gemini provider.
-- [ ] Gemini API generation blocked by 429 RESOURCE_EXHAUSTED from Google for gemini-2.5-flash. Chat fails closed with 503 when moderation is unavailable. AI commentary and general Q&A cannot pass the live provider check until project quota is available.
-
-## Pre-launch recheck
-- [x] Local Google Client ID configured and served by the app. Google still rejects http://localhost:3000. Add that exact URL under Authorized JavaScript origins for the same client, then verify again. Add the Render origin after deployment.
-- [x] Browser smoke test previously confirmed live pitch animation and navigation at 390 px.
-- [ ] Gemini accepted an isolated request, but repeated calls returned HTTP 429 and in-app moderation and general Q&A returned 503. Verify sustainable quota for commentary, chat, and Q&A before marking AI ready.
-- [ ] Confirm Render secrets, public health and authenticated flows, then run the 50-client test against the public URL.
-
-- [x] Demo series schedule and points table. Verified results filtering on mobile and run wins, wicket wins, ties and points calculation locally.
+## CI ping
+- [ ] GitHub scheduled ping workflow. Push was rejected because the linked GitHub token lacks workflow permission. Render service health check is configured.
