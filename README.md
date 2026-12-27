@@ -32,4 +32,4 @@ Run `npm run test:live -- https://your-host.example` to check 50 connections and
 
 
 ## Render deployment
-Connect this public repository to Render as a Blueprint using render.yaml. Choose a paid service with its persistent disk and set LLM_API_KEY, GOOGLE_CLIENT_ID, ADMIN_EMAIL, ADMIN_PASSWORD and VAPID_SUBJECT as secret environment values. The Blueprint owns one continuously running service. Set the GitHub repository variable KRIKBUZZ_LIVE_URL to its HTTPS origin for the five-minute external health check. A ping alone does not make a free service keep SQLite or the simulator running.
+Connect this public repository to Render as a Blueprint using render.yaml. Choose a paid service with its persistent disk and set LLM_API_KEY, GOOGLE_CLIENT_ID, ADMIN_EMAIL, ADMIN_PASSWORD and VAPID_SUBJECT as secret environment values. The Blueprint owns one continuously running service. Render checks /api/health. Its paid service and persistent disk keep the simulator and data available. GitHub Actions ping setup is pending because the connected GitHub token lacks workflow permission.

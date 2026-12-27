@@ -27,7 +27,7 @@
 ## Latest implementation
 - [x] Gemini generateContent support and Google ID token verification implemented.
 - [x] Render Blueprint includes a persistent disk and /api/health.
-- [x] External five-minute health workflow added. Repository URL variable is pending.
+- [ ] External ping workflow pending because the connected GitHub token lacks workflow permission. Render health check is configured.
 - [x] 50-client localhost run and reconnect passed again after animation changes.
 - [ ] Gemini API key and Google OAuth Client ID provisioned and verified.
 - [ ] Render account linked, Blueprint deployed and live URL tested.
