@@ -8,7 +8,7 @@ Use Node 24. From the repository root run `npm ci`, copy `.env.example` to `.env
 Create a fan login using **Sign in → Create account**. For local admin testing, use ADMIN_EMAIL and ADMIN_PASSWORD from your private environment on the first run. Admin credentials are inserted only if that email is unused. Automated tests create disposable fan and admin accounts in a temporary database.
 
 ## Configuration
-PORT selects the HTTP port. DATA_DIR must point to durable storage. Set LLM_API_KEY, LLM_BASE_URL and LLM_MODEL for a compatible chat completions service. Without credentials, deliveries have factual template commentary, questions support a small fixed vocabulary, and chat has only a basic word filter. With a configured provider, failed moderation requests return 503. Never commit the environment file.
+PORT selects the HTTP port. DATA_DIR must point to durable storage. Set LLM_PROVIDER=gemini, LLM_API_KEY and LLM_MODEL for Gemini. Set GOOGLE_CLIENT_ID for Google sign-in. Register the Render URL as an authorized origin in Google Cloud. Without credentials, deliveries have factual template commentary, questions support a small fixed vocabulary, and chat has only a basic word filter. With a configured provider, failed moderation requests return 503. Never commit the environment file.
 
 ## Hosting
 Deploy the Dockerfile on a continuously running service with a persistent volume mounted at /data and HTTPS/WSS enabled. Run exactly one replica. Use /api/health as the health check. The same origin serves the client, API and WebSocket. A stateless deployment needs a different persistence and simulator design. Keep the instance and disk provisioned through the evaluation period.
@@ -29,3 +29,7 @@ For local AI, install Ollama and pull `qwen3.5:2b`, then set `LLM_PROVIDER=ollam
 
 ## Live checks
 Run `npm run test:live -- https://your-host.example` to check 50 connections and replay. The latency measurement uses server and client clocks, which must be synchronized. See CHECKLIST.md for verification status.
+
+
+## Render deployment
+Connect this public repository to Render as a Blueprint using render.yaml. Choose a paid service with its persistent disk and set LLM_API_KEY, GOOGLE_CLIENT_ID, ADMIN_EMAIL, ADMIN_PASSWORD and VAPID_SUBJECT as secret environment values. The Blueprint owns one continuously running service. Set the GitHub repository variable KRIKBUZZ_LIVE_URL to its HTTPS origin for the five-minute external health check. A ping alone does not make a free service keep SQLite or the simulator running.

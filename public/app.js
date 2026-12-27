@@ -92,3 +92,16 @@ if('PushManager' in window && 'serviceWorker' in navigator){
   }catch(e){$('alertStatus').textContent=e.message;}
  };
 }
+
+(async()=>{
+ try{
+  const {clientId}=await api('/api/auth/google/config');
+  if(!clientId)return;
+  const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;
+  script.onload=()=>{google.accounts.id.initialize({client_id:clientId,callback:async response=>{
+   try{const result=await api('/api/auth/google',{credential:response.credential});token=sessionStorage.token=result.token;account();$('modal').close();}
+   catch(error){$('authResult').textContent=error.message;}
+  }});google.accounts.id.renderButton($('googleButton'),{theme:'outline',size:'large',width:300});};
+  document.head.append(script);
+ }catch{}
+})();

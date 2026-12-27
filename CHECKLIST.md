@@ -23,3 +23,11 @@
 - [ ] Always-on public hosting with persistent storage and AI credentials.
 - [ ] Run the 50-client test against the public URL and verify incognito flows.
 - [ ] Keep hosting available through 31 January.
+
+## Latest implementation
+- [x] Gemini generateContent support and Google ID token verification implemented.
+- [x] Render Blueprint includes a persistent disk and /api/health.
+- [x] External five-minute health workflow added. Repository URL variable is pending.
+- [x] 50-client localhost run and reconnect passed again after animation changes.
+- [ ] Gemini API key and Google OAuth Client ID provisioned and verified.
+- [ ] Render account linked, Blueprint deployed and live URL tested.

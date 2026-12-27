@@ -1,5 +1,6 @@
 import {setupPush} from './push.js';
 import http from 'node:http';
+import {OAuth2Client} from 'google-auth-library';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -30,6 +31,8 @@ if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
  db.prepare('INSERT OR IGNORE INTO users(email,name,password,role) VALUES(?,?,?,?)').run(process.env.ADMIN_EMAIL.toLowerCase(), 'Match admin', hash(process.env.ADMIN_PASSWORD), 'admin');
 }
 const push=setupPush(db);
+db.exec('CREATE TABLE IF NOT EXISTS google_accounts(sub TEXT PRIMARY KEY,userId INTEGER UNIQUE)');
+const googleClient=new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 const teams = ['India', 'Australia'];
 const players = [['A. Sharma', 'R. Mehta', 'V. Rao', 'S. Kumar', 'K. Patel', 'D. Singh', 'R. Shah', 'A. Khan', 'M. Das', 'J. Roy', 'N. Jain'], ['J. Wilson', 'M. Smith', 'T. Green', 'A. Brown', 'L. Jones', 'S. White', 'J. Clark', 'N. Scott', 'P. King', 'B. Hall', 'C. Wood']];
 let last = db.prepare('SELECT * FROM balls ORDER BY seq DESC LIMIT 1').get();
@@ -57,19 +60,19 @@ function leaderboard() {
 }
 async function llm(system, value) {
  const local = process.env.LLM_PROVIDER === 'ollama';
+ const gemini = process.env.LLM_PROVIDER === 'gemini';
  if (!local && !process.env.LLM_API_KEY) throw new Error('AI provider is not configured');
  const messages=[{role:'system',content:system},{role:'user',content:JSON.stringify(value)}];
- const model=process.env.LLM_MODEL || (local?'qwen3.5:2b':'llama-3.3-70b-versatile');
- const url=local?(process.env.OLLAMA_URL||'http://127.0.0.1:11434')+'/api/chat':(process.env.LLM_BASE_URL||'https://api.groq.com/openai/v1')+'/chat/completions';
- const response=await fetch(url,{
-  method:'POST',signal:AbortSignal.timeout(local?90000:15000),
-  headers:local?{'Content-Type':'application/json'}:{'Content-Type':'application/json',Authorization:'Bearer '+process.env.LLM_API_KEY},
-  body:JSON.stringify(local?{model,messages,think:false,stream:false,options:{temperature:0,num_predict:100}}:{model,messages,temperature:0,max_tokens:160})
- });
- if(!response.ok)throw new Error('AI provider unavailable');
+ const model=process.env.LLM_MODEL || (local?'qwen3.5:2b':gemini?'gemini-2.5-flash':'llama-3.3-70b-versatile');
+ const url=local?(process.env.OLLAMA_URL||'http://127.0.0.1:11434')+'/api/chat':gemini?(process.env.GEMINI_BASE_URL||'https://generativelanguage.googleapis.com/v1beta')+'/models/'+encodeURIComponent(model)+':generateContent':(process.env.LLM_BASE_URL||'https://api.groq.com/openai/v1')+'/chat/completions';
+ const headers=local?{'Content-Type':'application/json'}:gemini?{'Content-Type':'application/json','x-goog-api-key':process.env.LLM_API_KEY}:{'Content-Type':'application/json',Authorization:'Bearer '+process.env.LLM_API_KEY};
+ const payload=local?{model,messages,think:false,stream:false,options:{temperature:0,num_predict:100}}:gemini?{systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:JSON.stringify(value)}]}],generationConfig:{temperature:0,maxOutputTokens:180}}:{model,messages,temperature:0,max_tokens:160};
+ const response=await fetch(url,{method:'POST',signal:AbortSignal.timeout(local?90000:20000),headers,body:JSON.stringify(payload)});
+ if(!response.ok)throw new Error('AI provider unavailable ('+response.status+')');
  const data=await response.json();
- return (local?data.message.content:data.choices[0].message.content).trim();
-
+ const result=local?data.message?.content:gemini?data.candidates?.[0]?.content?.parts?.map(part=>part.text||'').join(''):data.choices?.[0]?.message?.content;
+ if(!result)throw new Error('AI provider returned an empty response');
+ return result.trim();
 }
 db.exec('CREATE TABLE IF NOT EXISTS ai_jobs(seq INTEGER PRIMARY KEY, attempts INTEGER DEFAULT 0, nextTry INTEGER DEFAULT 0)');
 const aiConfigured=Boolean(process.env.LLM_API_KEY || process.env.LLM_PROVIDER==='ollama');
@@ -190,6 +193,29 @@ async function route(req,res) {
    try{push.subscribe(user.id,subscription);}catch{throw fail(400,'Invalid notification subscription');}
    return send({saved:true},201);
   }
+  if(req.method==='GET' && path==='/api/auth/google/config')return send({clientId:process.env.GOOGLE_CLIENT_ID||null});
+  if(req.method==='POST' && path==='/api/auth/google'){
+   if(!process.env.GOOGLE_CLIENT_ID)throw fail(503,'Google sign-in is unavailable');
+   throttle('google:'+req.socket.remoteAddress,20,60000);
+   const credentials=await body(req);
+   if(typeof credentials.credential!=='string'||credentials.credential.length>4096)throw fail(400,'Invalid Google credential');
+   let identity;
+   try{const ticket=await googleClient.verifyIdToken({idToken:credentials.credential,audience:process.env.GOOGLE_CLIENT_ID});identity=ticket.getPayload();}
+   catch{throw fail(401,'Invalid Google credential');}
+   if(!identity?.email_verified||!identity.sub||!identity.email)throw fail(401,'Google account email must be verified');
+   const email=identity.email.toLowerCase();
+   let user=db.prepare('SELECT u.* FROM users u JOIN google_accounts g ON g.userId=u.id WHERE g.sub=?').get(identity.sub);
+   if(!user){
+    user=db.prepare('SELECT * FROM users WHERE email=?').get(email);
+    if(!user){
+     db.prepare('INSERT INTO users(email,name,password) VALUES(?,?,NULL)').run(email,(identity.name||'Cricket fan').slice(0,60));
+     user=db.prepare('SELECT * FROM users WHERE email=?').get(email);
+    }
+    try{db.prepare('INSERT INTO google_accounts(sub,userId) VALUES(?,?)').run(identity.sub,user.id);}
+    catch{throw fail(409,'Google account is linked to another user');}
+   }
+   return send(session(user));
+  }
   if(req.method==='GET' && path==='/api/health') return send({status:'ok'});
   if(req.method==='POST' && ['/api/auth/signup','/api/auth/login'].includes(path)) {
    throttle(`auth:${req.socket.remoteAddress}`,20,60000);
@@ -201,7 +227,7 @@ async function route(req,res) {
     try {db.prepare('INSERT INTO users(email,name,password) VALUES(?,?,?)').run(email,b.name.trim(),hash(b.password));} catch(error) {if(error.message.includes('UNIQUE')) throw fail(409,'Email already registered');throw error;}
    }
    const user=db.prepare('SELECT * FROM users WHERE email=?').get(email);
-   if(!user || !verify(b.password,user.password)) throw fail(401,'Invalid email or password');
+   if(!user || !user.password || !verify(b.password,user.password)) throw fail(401,'Invalid email or password');
    return send(session(user));
   }
   if(req.method==='GET' && path==='/api/matches') return send({matches:[{id:'demo',name:'India vs Australia',teams,score,seq:db.prepare('SELECT COALESCE(MAX(seq),0) seq FROM balls').get().seq,aiConfigured}]});
@@ -253,7 +279,7 @@ async function route(req,res) {
   }
   if(req.method==='GET' && ['/', '/app.js','/style.css','/pitch.js','/sw.js','/manifest.webmanifest','/icon.svg'].includes(path)) {
    const file=path==='/'?'index.html':path.slice(1);
-   res.writeHead(200,{'Content-Type':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':file.endsWith('.webmanifest')?'application/manifest+json':'application/javascript','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; connect-src 'self' ws: wss:; style-src 'self'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'"});
+   res.writeHead(200,{'Content-Type':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':file.endsWith('.webmanifest')?'application/manifest+json':'application/javascript','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; connect-src 'self' ws: wss:; style-src 'self'; script-src 'self' https://accounts.google.com; frame-src https://accounts.google.com; base-uri 'none'; frame-ancestors 'none'"});
    return res.end(readFileSync(resolve(root,'public',file)));
   }
   throw fail(404,'Not found');

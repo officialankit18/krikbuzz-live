@@ -1,0 +1,15 @@
+name: Check live demo
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Render health
+        env:
+          LIVE_URL: ${{ vars.KRIKBUZZ_LIVE_URL }}
+        run: |
+          test -n "$LIVE_URL"
+          curl --fail --silent --show-error --max-time 20 "$LIVE_URL/api/health"
