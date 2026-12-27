@@ -31,3 +31,7 @@
 - [x] 50-client localhost run and reconnect passed again after animation changes.
 - [ ] Gemini API key and Google OAuth Client ID provisioned and verified.
 - [ ] Render account linked, Blueprint deployed and live URL tested.
+
+## Gemini credential check
+- [x] Demo Gemini key configured only in ignored local .env and app switched to Gemini provider.
+- [ ] Gemini API generation blocked by 429 RESOURCE_EXHAUSTED from Google for gemini-2.5-flash. Chat fails closed with 503 when moderation is unavailable. AI commentary and general Q&A cannot pass the live provider check until project quota is available.
