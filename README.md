@@ -1,0 +1,22 @@
+# Krikbuzz Live
+A mobile cricket match centre with an always-running India vs Australia T20 simulation. Open the match without signing in. Sign in to predict an over, chat or ask a question.
+
+## Run
+Use Node 24. From the repository root run `npm ci`, copy `.env.example` to `.env`, replace the example admin password and run `npm start`. Open http://localhost:3000. The simulator produces one delivery every three seconds and resumes from SQLite after a restart. Run `npm test` for the local contract suite.
+
+## Accounts
+Create a fan login using **Sign in → Create account**. For local admin testing, use ADMIN_EMAIL and ADMIN_PASSWORD from your private environment on the first run. Admin credentials are inserted only if that email is unused. Automated tests create disposable fan and admin accounts in a temporary database.
+
+## Configuration
+PORT selects the HTTP port. DATA_DIR must point to durable storage. Set LLM_API_KEY, LLM_BASE_URL and LLM_MODEL for a compatible chat completions service. Without credentials, deliveries have factual template commentary, questions support a small fixed vocabulary, and chat has only a basic word filter. With a configured provider, failed moderation requests return 503. Never commit the environment file.
+
+## Hosting
+Deploy the Dockerfile on a continuously running service with a persistent volume mounted at /data and HTTPS/WSS enabled. Run exactly one replica. Use /api/health as the health check. The same origin serves the client, API and WebSocket. A stateless deployment needs a different persistence and simulator design. Keep the instance and disk provisioned through the evaluation period.
+
+## Verification and AI usage
+See CHECKLIST.md for tested and pending features and ARCHITECTURE.md for the walkthrough. Codex assisted with server, UI, test design, documentation and local verification. At runtime, an optional LLM selects grounded commentary, classifies chat, selects a stored answer and picks three innings highlights. No external cricket feed is used.
+
+## Submission draft
+An always-live T20 match centre streams sequenced deliveries and replays missed balls after reconnects.
+Fans predict over totals, follow the leaderboard and chat alongside the score.
+The match assistant answers from stored innings facts and supports ball commentary and innings highlights.

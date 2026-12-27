@@ -1,0 +1,19 @@
+# Architecture
+```mermaid
+flowchart LR
+  Fan[Mobile browser] <-->|HTTP and WebSocket| Node[Node server]
+  Clock[3 second timer] --> Node
+  Node <-->|transactions and replay| DB[(SQLite WAL)]
+  Node <-->|background commentary and request classification| AI[LLM]
+```
+## Data model
+Users own expiring bearer sessions, chat messages and predictions. Balls have a monotonically increasing primary key, match and innings identifiers, the batting outcome and a post-delivery score snapshot. Innings IDs increase across demo loops. Two consecutive innings form one match cycle. A unique database constraint covers user, match, innings and over for each prediction. AI jobs reference committed balls. Summaries store validated highlights for completed innings.
+
+## Replay and scoring
+A transaction inserts each ball, updates over points and enqueues commentary when enabled. Broadcast starts after commit. WebSocket upgrade reads every sequence greater than the cursor in order and registers the subscriber in the same synchronous event-loop turn. Simulation cannot interleave these steps. A slow client reconnects to replay. The web client deduplicates by sequence and requests recent history on first load. Wides score extras without advancing legal balls. Odd batting runs and ends of overs swap strike. Wickets bring the next batter in. A partial terminal over settles on its actual total.
+
+## Grounding
+The server calculates top scorer, total, run rate and target. Q&A exposes only these prepared answer choices and an unknown answer. The model chooses a key, so it cannot insert its own figures. Commentary uses choices derived from one delivery with factual text immediately available. Retry jobs persist after failed commentary calls. Summaries accept only three distinct identifiers from the completed innings.
+
+## Scaling walkthrough
+A single event loop serializes writes and replay. Very large replays delay live delivery. At 100,000 fans, socket memory, outbound bandwidth, synchronous DB access and replay queues need load measurement. For multiple instances use a single elected simulator, shared transactional storage and Redis fan-out. Capture a replay watermark and buffer newer publications while replaying to it. Recheck gaps against durable storage. Share rate limits across replicas. Load-test the deployed topology before promising latency.

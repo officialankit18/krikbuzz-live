@@ -1,0 +1,76 @@
+const $ = id => document.getElementById(id);
+const base='/api/matches/demo/';
+let token=sessionStorage.token||'', seq=0, state, next, signup=false, socket;
+const rows=new Map();
+async function api(url,data){
+ const response=await fetch(url,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:data?JSON.stringify(data):undefined});
+ const value=await response.json();
+ if(!response.ok)throw Error(value.error||'Request failed');
+ return value;
+}
+function paint(s){
+ state=s;
+ $('score').textContent=s.runs+' / '+s.wickets;
+ $('batting').textContent=(s.innings%2?'India':'Australia')+' batting · Innings '+(s.innings%2?1:2);
+ $('overs').textContent=Math.floor(s.legalBalls/6)+'.'+s.legalBalls%6;
+ $('rate').textContent=(s.legalBalls?s.runs*6/s.legalBalls:0).toFixed(2);
+ $('target').textContent=s.target||'—';
+ const end=s.wickets>=10||s.legalBalls>=120||(s.target&&s.runs>=s.target);
+ next={innings:s.innings+(end?1:0),over:end?1:Math.floor(s.legalBalls/6)+1+Number(Boolean(s.legalBalls%6||s.overRuns))};
+ $('upcoming').textContent=next.over>20?'Prediction window opens at the innings break.':'How many runs in over '+next.over+'?';
+ for(const button of $('buckets').children)button.disabled=next.over>20;
+}
+function delivery(b){
+ if(b.seq<=seq)return;
+ seq=b.seq;paint(b.score);
+ if(!rows.size)$('balls').replaceChildren();
+ const item=document.createElement('li'), chip=document.createElement('span'), desc=document.createElement('div'), meta=document.createElement('small');
+ item.className='delivery';chip.className='chip'+(b.wicket||b.runs>=4?' boundary':'');
+ chip.textContent=b.wicket?'W':b.legal?b.runs:'Wd';
+ desc.textContent=b.commentary||(b.wicket?'Wicket':!b.legal?'Wide ball':b.runs+' run'+(b.runs===1?'':'s'));
+ meta.textContent='Over '+b.over+' · '+b.batter+' · #'+seq;
+ desc.append(meta);item.append(chip,desc);$('balls').prepend(item);rows.set(seq,desc);
+ if(rows.size>40){rows.delete(rows.keys().next().value);$('balls').lastChild.remove();}
+ localStorage.score=JSON.stringify(b.score);
+}
+function list(id,items,format,empty){
+ const nodes=(items.length?items.map(format):[empty]).map(text=>{const li=document.createElement('li');li.textContent=text;return li;});
+ $(id).replaceChildren(...nodes);
+}
+const leaders=items=>list('leaders',items,(x,i)=>(i+1)+'. '+x.name+' · '+x.points+' pts','No predictions yet.');
+let chats=[];
+function showChats(){list('messages',chats,x=>x.name+' · '+x.text,'Start the match conversation.');$('messages').scrollTop=$('messages').scrollHeight;}
+async function sync(){
+ try{
+ if(!seq){const data=await api('/api/matches');const m=data.matches[0];paint(m.score);seq=Math.max(0,m.seq-40);}
+ socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?matchId=demo&since='+seq);
+ socket.onmessage=async e=>{
+ const m=JSON.parse(e.data);
+ if(m.type==='ball')delivery(m);
+ if(m.type==='ready'){
+ $('connection').textContent='Live now';
+ try{const [board,history]=await Promise.all([api(base+'leaderboard'),api(base+'chat')]);leaders(board.entries);chats=Array.from(new Map([...history.messages,...chats].map(x=>[x.id,x])).values()).sort((a,b)=>a.id-b.id).slice(-80);showChats();}catch{$('chatResult').textContent='Could not load fan zone.';}
+ }
+ if(m.type==='commentary'&&rows.has(m.seq))rows.get(m.seq).firstChild.textContent=m.commentary;
+ if(m.type==='summary'){$('summary').hidden=false;list('highlights',m.highlights,x=>x,'');}
+ if(m.type==='leaderboard')leaders(m.entries);
+ if(m.type==='chat'){chats.push(m.message);chats=chats.slice(-80);showChats();}
+ };
+ socket.onclose=retry;
+ }catch{retry();}
+}
+function retry(){$('connection').textContent='Reconnecting…';setTimeout(sync,1500);}
+try{if(localStorage.score)paint(JSON.parse(localStorage.score));}catch{}
+function account(){$('account').textContent=token?'Sign out':'Sign in ↗';}
+account();
+$('account').onclick=()=>{if(token){delete sessionStorage.token;token='';account();}else $('modal').showModal();};
+$('close').onclick=()=>$('modal').close();
+$('switch').onclick=()=>{signup=!signup;$('nameLabel').hidden=!signup;$('auth').elements.name.required=signup;$('submitAuth').textContent=$('title').textContent=signup?'Create account':'Sign in';$('switch').textContent=signup?'Use existing account':'Create account';};
+$('auth').onsubmit=async e=>{e.preventDefault();try{const r=await api('/api/auth/'+(signup?'signup':'login'),Object.fromEntries(new FormData(e.target)));token=sessionStorage.token=r.token;account();e.target.reset();$('authResult').textContent='';$('modal').close();}catch(err){$('authResult').textContent=err.message;}};
+async function action(path,data,id,done){if(!token){$('modal').showModal();return;}$(id).textContent='Sending…';try{const r=await api(base+path,data);$(id).textContent=done(r);}catch(err){$(id).textContent=err.message;}}
+$('buckets').onclick=e=>{if(e.target.tagName==='BUTTON'&&next){const bet={...next,bucket:e.target.textContent};action('predictions',bet,'prediction',()=> 'Saved '+bet.bucket+' for over '+bet.over+'.');}};
+for(const key of ['ask','chat'])$(key).onsubmit=e=>{e.preventDefault();action(key,Object.fromEntries(new FormData(e.target)),key+'Result',r=>{if(key==='chat')e.target.reset();return r.answer||'Sent';});};
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(Speech){$('voice').hidden=false;$('voice').onclick=()=>{const rec=new Speech();rec.lang='en-IN';rec.onresult=e=>{$('ask').elements.question.value=e.results[0][0].transcript;};rec.onerror=()=>$('askResult').textContent='Microphone unavailable. Type your question.';rec.start();};}
+sync();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
