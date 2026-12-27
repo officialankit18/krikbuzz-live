@@ -2,7 +2,7 @@
 A mobile cricket match centre with an always-running India vs Australia T20 simulation. Open the match without signing in. Sign in to predict an over, chat or ask a question.
 
 ## Run
-Use Node 24. From the repository root run `npm ci`, copy `.env.example` to `.env`, replace the example admin password and run `npm start`. Open http://localhost:3000. The simulator produces one delivery every three seconds and resumes from SQLite after a restart. Run `npm test` for the local contract suite.
+Use Node 24. From the repository root run `npm ci`, copy `.env.example` to `.env`, replace the example admin password and run `npm start`. Open http://localhost:3000. The simulator produces one delivery every ten seconds by default and resumes from SQLite after a restart. Run `npm test` for the local contract suite.
 
 ## Accounts
 Create a fan login using **Sign in → Create account**. For local admin testing, use ADMIN_EMAIL and ADMIN_PASSWORD from your private environment on the first run. Admin credentials are inserted only if that email is unused. Automated tests create disposable fan and admin accounts in a temporary database. For a manual local fan test, register `fan@example.test` with a password of your choice. For an admin test, use the email and password from your private local environment. Supply your own production administrator credentials on Render.
@@ -22,7 +22,7 @@ Fans predict over totals, follow the leaderboard and chat alongside the score.
 The match assistant answers from stored innings facts and supports ball commentary and innings highlights.
 
 ## AI and animation update
-For local AI, install Ollama and pull `qwen3.5:2b`, then set `LLM_PROVIDER=ollama` and `LLM_MODEL=qwen3.5:2b` in .env. Ollama must be running at 127.0.0.1:11434. For hosted AI use the API settings above. The animation follows new live deliveries; replay does not animate historical balls. The simulator remains on a three-second interval to meet the brief.
+For local AI, install Ollama and pull `qwen3.5:2b`, then set `LLM_PROVIDER=ollama` and `LLM_MODEL=qwen3.5:2b` in .env. Ollama must be running at 127.0.0.1:11434. For hosted AI use the API settings above. The animation follows new live deliveries; replay does not animate historical balls. Set BALL_INTERVAL_MS=3000 in the deployment environment to use the original three-second interval required by the brief.
 
 ## Redis and push
 `compose.yaml` describes a primary, Redis and a socket replica. The primary owns SQLite and the simulator. Replicas forward HTTP and replay to the primary and subscribe to Redis. Supply a .env file before running Docker Compose. Push alerts require HTTPS or localhost and browser support. Configure VAPID_SUBJECT with a contact email for production. Push keys are stored in the database.

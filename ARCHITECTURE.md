@@ -2,7 +2,7 @@
 ```mermaid
 flowchart LR
   Fan[Mobile browser] <-->|HTTP and WebSocket| Node[Node server]
-  Clock[3 second timer] --> Node
+  Clock[10 second timer by default] --> Node
   Node <-->|transactions and replay| DB[(SQLite WAL)]
   Node <-->|background commentary and request classification| AI[LLM]
 ```

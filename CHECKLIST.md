@@ -23,7 +23,7 @@
 - [~] Google Identity Services button and backend ID token verification implemented. Local Google Cloud origin authorization is pending.
 
 ## M2 Live feed and score
-- [x] Always-running `demo` T20 simulator emits one delivery every three seconds.
+- [ ] Original three-second delivery requirement. The demo defaults to ten seconds by request. Set BALL_INTERVAL_MS=3000 at deployment to restore the required cadence.
 - [x] Simulation starts a new innings and match after completion.
 - [x] Every ball is stored with an increasing sequence.
 - [x] Runs, wickets, legal balls, overs and run rate are maintained in the delivery score snapshot.

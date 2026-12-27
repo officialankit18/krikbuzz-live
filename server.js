@@ -319,6 +319,8 @@ server.on('upgrade',(req,socket,head)=>{
  });
 });
 setInterval(()=>{for(const ws of hubs){if(!ws.alive){ws.terminate();continue;}ws.alive=false;ws.ping();}},30000).unref();
-const timer=setInterval(()=>{try{simulate();}catch(error){console.error(error);}},3000);
+const requestedInterval = Number(process.env.BALL_INTERVAL_MS);
+const ballInterval = Number.isSafeInteger(requestedInterval) && requestedInterval >= 1000 && requestedInterval <= 2147483647 ? requestedInterval : 10000;
+const timer=setInterval(()=>{try{simulate();}catch(error){console.error(error);}},ballInterval);
 server.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log(`Krikbuzz Live on port ${process.env.PORT||3000}`));
 for(const signal of ['SIGINT','SIGTERM']) process.on(signal,()=>{clearInterval(timer);for(const ws of hubs)ws.close();server.close(()=>{db.close();process.exit(0);});});

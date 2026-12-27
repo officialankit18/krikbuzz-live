@@ -5,7 +5,7 @@ const get=async path=>{const res=await fetch(new URL(path,host));assert.ok(res.o
 const start=(await get('/api/matches')).matches.find(m=>m.id==='demo').seq;
 const peers=[];
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-const limit=setTimeout(()=>{console.error('Timed out waiting for deliveries');process.exit(1);},45000);
+const limit=setTimeout(()=>{console.error('Timed out waiting for deliveries');process.exit(1);},75000);
 function connect(since){
  const url=new URL('/ws',host);url.protocol=host.protocol==='https:'?'wss:':'ws:';url.search=new URLSearchParams({matchId:'demo',since});
  const ws=new WebSocket(url);const peer={ws,balls:[],live:[],ready:false};peers.push(peer);
