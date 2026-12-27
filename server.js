@@ -1,3 +1,4 @@
+import { buildSeries } from './series.js';
 import {setupPush} from './push.js';
 import http from 'node:http';
 import {OAuth2Client} from 'google-auth-library';
@@ -55,6 +56,20 @@ function broadcast(message) {
  }
 }
 function decode(ball) { return { ...ball, type: 'ball', score: JSON.parse(ball.score) }; }
+let seriesCache;
+function seriesSchedule() {
+ const seq=db.prepare('SELECT COALESCE(MAX(seq),0) seq FROM balls').get().seq;
+ if(seriesCache?.seq===seq)return seriesCache.value;
+ const innings=db.prepare(`
+  SELECT bounds.innings, first.createdAt startedAt, last.createdAt endedAt, last.score
+  FROM (SELECT innings, MIN(seq) firstSeq, MAX(seq) lastSeq FROM balls WHERE matchId='demo' GROUP BY innings) bounds
+  JOIN balls first ON first.seq=bounds.firstSeq
+  JOIN balls last ON last.seq=bounds.lastSeq
+ `).all().map(row=>({...row,score:JSON.parse(row.score)}));
+ const value=buildSeries(teams,innings,score);
+ seriesCache={seq,value};
+ return value;
+}
 function leaderboard() {
  return db.prepare(`SELECT u.id,u.name,COALESCE(SUM(p.points),0) points,COUNT(p.points) played FROM users u JOIN predictions p ON u.id=p.userId WHERE p.matchId='demo' GROUP BY u.id ORDER BY points DESC,u.id LIMIT 50`).all();
 }
@@ -230,6 +245,7 @@ async function route(req,res) {
    if(!user || !user.password || !verify(b.password,user.password)) throw fail(401,'Invalid email or password');
    return send(session(user));
   }
+  if(req.method==='GET' && path==='/api/series/demo')return send(seriesSchedule());
   if(req.method==='GET' && path==='/api/matches') return send({matches:[{id:'demo',name:'India vs Australia',teams,score,seq:db.prepare('SELECT COALESCE(MAX(seq),0) seq FROM balls').get().seq,aiConfigured}]});
   const match=path.match(/^\/api\/matches\/([^/]+)\/(balls|leaderboard|predictions|chat|ask|simulate)$/);
   if(match) {

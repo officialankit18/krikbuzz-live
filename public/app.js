@@ -51,10 +51,11 @@ async function sync(){
  socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?matchId=demo&since='+seq);
  socket.onmessage=async e=>{
  const m=JSON.parse(e.data);
- if(m.type==='ball')delivery(m);
+ if(m.type==='ball'){delivery(m);if(!replaying)void refreshSeries();}
  if(m.type==='ready'){
  replaying=false;if(replayScore){paint(replayScore);localStorage.score=JSON.stringify(replayScore);}
  $('connection').textContent='Live now';
+ void refreshSeries();
  try{const [board,history]=await Promise.all([api(base+'leaderboard'),api(base+'chat')]);leaders(board.entries);chats=Array.from(new Map([...history.messages,...chats].map(x=>[x.id,x])).values()).sort((a,b)=>a.id-b.id).slice(-80);showChats();}catch{$('chatResult').textContent='Could not load fan zone.';}
  }
  if(m.type==='commentary'&&rows.has(m.seq))rows.get(m.seq).firstChild.textContent=m.commentary;
@@ -119,3 +120,61 @@ const navObserver=new IntersectionObserver(entries=>{
  }
 },{rootMargin:'-20% 0px -55% 0px',threshold:[0,.25,.5]});
 observed.forEach(section=>navObserver.observe(section));
+
+let seriesData, fixtureFilter='all', seriesRequest;
+const fixtureDate=new Intl.DateTimeFormat('en-IN',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+function fixtureText(tag,value,className) {
+ const node=document.createElement(tag);
+ node.textContent=value;
+ if(className)node.className=className;
+ return node;
+}
+function renderSeries(){
+ const filtered=seriesData.matches.filter(match=>fixtureFilter==='all'||match.status===fixtureFilter);
+ $('seriesTitle').textContent=seriesData.name;
+ $('seriesStatus').textContent=filtered.length?'':'No '+(fixtureFilter==='completed'?'completed':fixtureFilter)+' matches yet.';
+ $('fixtures').replaceChildren(...filtered.map(match=>{
+  const card=document.createElement('li');
+  const top=document.createElement('div');top.className='fixture-header';
+  top.append(fixtureText('span','Match '+match.number),fixtureText('span',match.status,'fixture-badge '+match.status));
+  card.append(top);
+  const matchup=document.createElement('div');matchup.className='fixture-teams';
+  for(const [index,team] of match.teams.entries()){
+   const score=match.scores[index];
+   const line=document.createElement('div');
+   line.append(fixtureText('span',team),fixtureText('strong',score?score.runs+'/'+score.wickets:'—'));
+   matchup.append(line);
+  }
+  card.append(matchup);
+  const start=match.startsAt==null?'Starts after the current match': 'Started '+fixtureDate.format(match.startsAt);
+  card.append(fixtureText('small',start));
+  if(match.result)card.append(fixtureText('p',match.result,'fixture-result'));
+  if(match.status==='live'){
+   const watch=fixtureText('a','Watch live','fixture-link');watch.href='#match';card.append(watch);
+  }
+  return card;
+ }));
+ $('seriesTable').replaceChildren(...seriesData.table.map(row=>{
+  const tr=document.createElement('tr');
+  const heading=fixtureText('th',row.team);heading.scope='row';tr.append(heading);
+  for(const value of [row.played,row.won,row.lost,row.tied,row.points])tr.append(fixtureText('td',value));
+  return tr;
+ }));
+}
+async function refreshSeries(){
+ if(seriesRequest)return seriesRequest;
+ seriesRequest=(async()=>{
+  try{seriesData=await api('/api/series/demo');renderSeries();}
+  catch{if(!seriesData)$('seriesStatus').textContent='Schedule unavailable. Reconnect to try again.';}
+  finally{seriesRequest=null;}
+ })();
+ return seriesRequest;
+}
+document.querySelector('.fixture-filters').addEventListener('click',event=>{
+ const button=event.target.closest('[data-fixture]');
+ if(!button)return;
+ fixtureFilter=button.dataset.fixture;
+ for(const option of button.parentElement.children)option.setAttribute('aria-pressed',String(option===button));
+ if(seriesData)renderSeries();
+});
+refreshSeries();

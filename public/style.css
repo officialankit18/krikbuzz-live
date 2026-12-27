@@ -53,3 +53,24 @@ header nav a.active{background:#e8e7fb;color:#193f8e}
 #community form input{margin-bottom:0}
 #community form button{justify-self:start}
 @media(max-width:700px){#feed{min-height:0}#community .panel{min-height:0}header nav{mask-image:linear-gradient(90deg,#000 0%,#000 88%,transparent 100%);padding-right:18px}}
+.series-grid{margin-top:24px}
+.fixture-filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.fixture-filters button{background:#eff1fb;color:#25395e;padding:7px 12px;font-size:13px}
+.fixture-filters button[aria-pressed="true"]{background:#252849;color:#fff}
+#seriesStatus:empty{display:none}
+#fixtures{max-height:410px;overflow:auto;padding:2px 4px 2px 0}
+#fixtures li{background:#f6f7fe;border:1px solid #e0e5f4;border-radius:14px;padding:12px 15px;margin-bottom:8px}
+.fixture-header,.fixture-teams div{display:flex;justify-content:space-between;gap:10px}
+.fixture-header{align-items:center;font-size:12px;font-weight:700;color:#536383;margin-bottom:6px}
+.fixture-badge{text-transform:capitalize;border-radius:24px;background:#e4e6f6;padding:3px 9px;color:#343f6b}
+.fixture-badge.live{background:#d5ebe4;color:#145742}
+.fixture-badge.completed{background:#fce0d3;color:#683d31}
+.fixture-teams{margin-bottom:6px;font-weight:700}
+.fixture-result,.fixture-link{margin:6px 0 0;font-size:14px;font-weight:750;color:#293b7c}
+.fixture-link{display:inline-block;text-decoration:underline}
+.table-scroll{overflow:auto;margin-bottom:10px}
+#standings table{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums}
+#standings th,#standings td{padding:9px 6px;border-bottom:1px solid #dedee8}
+#standings th:first-child{text-align:left}
+#standings td:last-child{font-weight:800;color:#304f95}
+@media(max-width:1220px){header{flex-wrap:wrap}header nav{order:3;width:100%;overflow:auto;scrollbar-width:none}}

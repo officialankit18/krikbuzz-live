@@ -33,3 +33,6 @@ Run `npm run test:live -- https://your-host.example` to check 50 connections and
 
 ## Render deployment
 Connect this public repository to Render as a Blueprint using render.yaml. Choose a paid service with its persistent disk and set LLM_API_KEY, GOOGLE_CLIENT_ID, ADMIN_EMAIL, ADMIN_PASSWORD and VAPID_SUBJECT as secret environment values. The Blueprint owns one continuously running service. Render checks /api/health. Its paid service and persistent disk keep the simulator and data available. GitHub Actions ping setup is pending because the connected GitHub token lacks workflow permission.
+
+## Demo series
+Schedule and Points table show the simulated India vs Australia T20 series. Fixtures display actual simulator start times, scores and match results. The next match starts when the current one ends. The team standings award two points for a win and one for a tie. Schedule and standings are available at GET /api/series/demo. The schedule shows up to 22 fixtures; standings count every completed demo match.

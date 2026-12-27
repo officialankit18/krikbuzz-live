@@ -41,3 +41,5 @@
 - [x] Browser smoke test previously confirmed live pitch animation and navigation at 390 px.
 - [ ] Gemini accepted an isolated request, but repeated calls returned HTTP 429 and in-app moderation and general Q&A returned 503. Verify sustainable quota for commentary, chat, and Q&A before marking AI ready.
 - [ ] Confirm Render secrets, public health and authenticated flows, then run the 50-client test against the public URL.
+
+- [x] Demo series schedule and points table. Verified results filtering on mobile and run wins, wicket wins, ties and points calculation locally.

@@ -1,4 +1,4 @@
-const cacheName='krikbuzz-shell-v2';
+const cacheName='krikbuzz-shell-v3';
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(['/','/style.css','/app.js','/pitch.js']))));
 self.addEventListener('fetch',event=>{
  const url=new URL(event.request.url);
