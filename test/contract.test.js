@@ -20,6 +20,7 @@ test('API contract, permissions, over scoring, ordered replay and 50-client fano
   if(prompt.startsWith('Moderate'))content=input==='Mock blocked phrase'?'BLOCK':'ALLOW';
   if(prompt.startsWith('Moderate') && input==='Quota test message'){res.writeHead(429,{'Content-Type':'application/json'});return res.end(JSON.stringify({error:{status:'RESOURCE_EXHAUSTED'}}));}
   if(prompt.startsWith('Select the single') && input.question.includes('top scorer'))content='top';
+  if(prompt.startsWith('Select the single') && input.question==='Mock AI quota failure'){res.writeHead(429,{'Content-Type':'application/json'});return res.end(JSON.stringify({error:{status:'RESOURCE_EXHAUSTED'}}));}
   res.setHeader('Content-Type','application/json');res.end(JSON.stringify({choices:[{message:{content}}]}));
  });
  provider.listen(0,'127.0.0.1');await once(provider,'listening');t.after(()=>provider.close());
@@ -44,6 +45,11 @@ test('API contract, permissions, over scoring, ordered replay and 50-client fano
  const url='http://localhost:'+port, match='/api/matches/demo/';
  async function call(path,body,token,method){const r=await fetch(url+path,{method:method||(body?'POST':'GET'),headers:{Authorization:'Bearer '+(token||''),'Content-Type':'application/json'},body:body&&JSON.stringify(body)});return {status:r.status,...await r.json()};}
  assert.equal((await call('/api/health')).status,'ok');
+ for(const page of ['/match','/schedule','/standings','/feed','/predictions','/leaderboard','/chat','/ask']){
+  const response=await fetch(url+page);
+  assert.equal(response.status,200);
+  assert.match(await response.text(),new RegExp('data-page="'+page.slice(1)+'"'));
+ }
  const fan=await call('/api/auth/signup',{email:'fan@test.local',name:'Fan',password:'test-fan-123',role:'admin'});
  assert.equal(fan.user.role,'fan');
  assert.equal((await call('/api/me')).status,401);
@@ -84,6 +90,12 @@ test('API contract, permissions, over scoring, ordered replay and 50-client fano
  assert.equal((await call(match+'chat',{text:'Again'},fan.token)).status,429);
  assert.match((await call(match+'ask',{question:'Who is the top scorer?'},fan.token)).answer,/runs/);
  assert.match((await call(match+'ask',{question:'Tomorrow weather?'},fan.token)).answer,/cannot answer/);
+ assert.match((await call(match+'ask',{question:'hi'},fan.token)).answer,/Ask me about/);
+ assert.match((await call(match+'ask',{question:'score kya hai?'},fan.token)).answer,/after \d+\.\d+ overs/);
+ assert.match((await call(match+'ask',{question:'What happened on the last ball?'},fan.token)).answer,/latest delivery/);
+ const askFallback=await call(match+'ask',{question:'Mock AI quota failure'},fan.token);
+ assert.equal(askFallback.status,200);
+ assert.match(askFallback.answer,/cannot answer/);
  assert.equal((await call(match+'chat')).messages.length,4);
  assert.deepEqual((await call('/api/me',undefined,fan.token)).stats,{predictions:1,points:3,messages:4});
 

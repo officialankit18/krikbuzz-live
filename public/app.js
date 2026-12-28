@@ -115,9 +115,15 @@ $('switch').onclick=()=>{signup=!signup;$('nameLabel').hidden=!signup;$('auth').
 $('auth').onsubmit=async e=>{e.preventDefault();try{const r=await api('/api/auth/'+(signup?'signup':'login'),Object.fromEntries(new FormData(e.target)));token=sessionStorage.token=r.token;user=r.user;account();void refreshProfile();e.target.reset();$('authResult').textContent='';$('modal').close();}catch(err){$('authResult').textContent=err.message;}};
 async function action(path,data,id,done){if(!token){$('modal').showModal();return;}$(id).textContent='Sending…';try{const r=await api(base+path,data);$(id).textContent=done(r);}catch(err){$(id).textContent=err.message;}}
 $('buckets').onclick=e=>{if(e.target.tagName==='BUTTON'&&next){const bet={...next,bucket:e.target.textContent};action('predictions',bet,'prediction',()=> 'Saved '+bet.bucket+' for over '+bet.over+'.');}};
-for(const key of ['ask','chat'])$(key).onsubmit=e=>{e.preventDefault();action(key,Object.fromEntries(new FormData(e.target)),key+'Result',r=>{if(key==='chat'){e.target.reset();return r.moderation==='local'?'Sent · local safety filter active; AI moderation unavailable.':'Sent';}return r.answer||'Sent';});};
+for(const key of ['ask','chat'])$(key==='ask'?'askForm':key).onsubmit=e=>{e.preventDefault();action(key,Object.fromEntries(new FormData(e.target)),key+'Result',r=>{if(key==='chat'){e.target.reset();return r.moderation==='local'?'Sent · local safety filter active; AI moderation unavailable.':'Sent';}return r.answer||'Sent';});};
+document.querySelector('.ask-prompts').addEventListener('click',event=>{
+ const button=event.target.closest('[data-question]');
+ if(!button)return;
+ $('askForm').elements.question.value=button.dataset.question;
+ $('askForm').elements.question.focus();
+});
 const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(Speech){$('voice').hidden=false;$('voice').onclick=()=>{const rec=new Speech();rec.lang='en-IN';rec.onresult=e=>{$('ask').elements.question.value=e.results[0][0].transcript;};rec.onerror=()=>$('askResult').textContent='Microphone unavailable. Type your question.';rec.start();};}
+if(Speech){$('voice').hidden=false;$('voice').onclick=()=>{const rec=new Speech();rec.lang='en-IN';rec.onresult=e=>{$('askForm').elements.question.value=e.results[0][0].transcript;};rec.onerror=()=>$('askResult').textContent='Microphone unavailable. Type your question.';rec.start();};}
 sync();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 if('PushManager' in window && 'serviceWorker' in navigator){
@@ -147,18 +153,15 @@ if('PushManager' in window && 'serviceWorker' in navigator){
   document.head.append(script);
  }catch{}
 })();
-const links=[...document.querySelectorAll('header nav a')];
-const observed=links.map(link=>document.querySelector(link.getAttribute('href'))).filter(Boolean);
-const navObserver=new IntersectionObserver(entries=>{
- const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
- if(!visible)return;
- for(const link of links){
-  const active=link.hash==='#'+visible.target.id;
-  link.classList.toggle('active',active);
-  if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
- }
-},{rootMargin:'-20% 0px -55% 0px',threshold:[0,.25,.5]});
-observed.forEach(section=>navObserver.observe(section));
+const page=location.pathname==='/'?'match':location.pathname.slice(1).replace(/\/$/,'');
+for(const section of document.querySelectorAll('[data-page]'))section.hidden=section.dataset.page!==page;
+for(const link of document.querySelectorAll('header nav a')){
+ const active=link.pathname==='/'+page;
+ link.classList.toggle('active',active);
+ if(active)link.setAttribute('aria-current','page');
+}
+const currentTitle=document.querySelector('[data-page="'+page+'"] h1');
+if(currentTitle)document.title=currentTitle.textContent.trim()+' · Krikbuzz Live';
 
 let seriesData, fixtureFilter='all', seriesRequest;
 const fixtureDate=new Intl.DateTimeFormat('en-IN',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
@@ -201,7 +204,7 @@ function renderSeries(){
   card.append(fixtureText('small',start));
   if(match.result)card.append(fixtureText('p',match.result,'fixture-result'));
   if(match.status==='live'){
-   const watch=fixtureText('a','Watch live','fixture-link');watch.href='#match';card.append(watch);
+   const watch=fixtureText('a','Watch live','fixture-link');watch.href='/match';card.append(watch);
   }
   return card;
  }));

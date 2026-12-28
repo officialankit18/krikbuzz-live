@@ -57,13 +57,15 @@
 - [x] Per-ball commentary uses delivery facts only and is queued after live ball broadcast.
 - [x] Commentary failures are saved for retry.
 - [x] Ask answers top scorer directly from stored batting runs.
-- [x] Other questions use a model-selected key among server-computed facts and an explicit unknown answer.
+- [x] Common score, top scorer, run rate, target, wickets, overs, batting and last-ball questions use server-computed facts. Greetings show supported questions.
+- [x] Unsupported questions and AI quota failures return a grounded refusal instead of HTTP 503. The AI can only select from server-computed facts.
 - [~] Gemini support is implemented. A demo Gemini request succeeded once. Subsequent calls hit HTTP 429, so ongoing AI commentary, moderation and general Q&A need quota verification.
 - [x] The mock-provider end-to-end test receives exactly three innings highlights over WebSocket, derived from stored deliveries.
 
 ## M7 Product quality
 - [x] Responsive mobile scoreboard and ball feed.
 - [x] Predictions, standings, chat, Ask, schedule and results UI.
+- [x] All eight header destinations have separate routes and direct-link coverage in the contract test.
 - [x] Signed-in header profile menu with name editing and account stats.
 - [x] Loading, empty and connection/error messages are present.
 - [x] Visible reconnect state and last-score browser cache.

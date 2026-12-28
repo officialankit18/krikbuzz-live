@@ -104,3 +104,20 @@ header nav a.active{background:#e8e7fb;color:#193f8e}
 #profileStatus{min-height:20px}
 #profileSignout{width:100%;margin-top:14px;background:#f4e5e4;color:#773c3b}
 #profileSignout:hover{background:#f0d8d5}
+.page.panel{width:min(960px,100%);min-height:60vh;margin:24px auto 64px;padding:clamp(22px,4vw,48px)}
+.page.panel h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.055em;margin:3px 0 24px}
+.hero.page{min-height:min(70vh,680px);margin-bottom:64px}
+#fixtures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-height:none;overflow:visible}
+#fixtures li{margin:0;padding:18px}
+#feed{min-height:60vh}
+#feed ol#balls{max-height:58vh}
+#summary{margin-top:30px;padding-top:20px;border-top:1px solid #dedee8}
+#community form,#askForm{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px}
+#community form label,#askForm label{grid-column:1/-1}
+#community form button,#askForm button{justify-self:start}
+.ask-prompts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.ask-prompts button{padding:8px 14px;background:#fff;color:#273b71;border:1px solid #cbd3ee;font-size:13px}
+.ask-prompts button:hover{background:#e2e9fa}
+#askResult{max-width:660px;margin-top:16px;font-size:16px;font-weight:650}
+#voice{margin-top:12px}
+@media(max-width:700px){.page.panel{min-height:calc(100vh - 170px);margin:18px auto 44px;padding:23px}.hero.page{min-height:0;margin-bottom:44px}#fixtures{grid-template-columns:1fr}#feed ol#balls{max-height:60vh}}
