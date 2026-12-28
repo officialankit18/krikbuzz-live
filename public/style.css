@@ -136,3 +136,16 @@ header nav a.active{background:#e8e7fb;color:#193f8e}
 .leader-badge{padding:2px 8px;border-radius:14px;background:#e8e4f9;color:#54517f;font-size:11px;font-weight:800}
 .leader-points{white-space:nowrap;font-size:18px;color:#273d78}
 @media(max-width:520px){.leader-row{grid-template-columns:28px 34px minmax(0,1fr) auto;gap:8px;padding:10px}.leader-avatar{width:34px;height:34px;font-size:11px}.leader-points{font-size:15px}}
+.schedule-intro{max-width:720px;color:#52607d}
+.schedule-intro a{text-decoration:underline;color:#294c99}
+#seriesStatus{color:#58617c;font-size:13px}
+#standingsStatus:empty{display:none}
+.fixture-title{font-size:18px;line-height:1.25;margin:8px 0 14px;letter-spacing:-.02em}
+#fixtures li{display:flex;flex-direction:column;gap:5px}
+#fixtures .fixture-teams{display:grid;gap:8px;margin:2px 0 8px}
+.real-team{align-items:center;min-width:0}
+.real-team .team-label{white-space:normal;min-width:0}
+.real-team strong{text-align:right;max-width:48%;font-variant-numeric:tabular-nums}
+.team-monogram{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:#dce6f8;color:#304d83;font-size:9px;font-weight:800}
+#fixtures .fixture-link{margin-top:auto;padding-top:10px}
+.fixture-badge.unavailable,.fixture-badge.stale{background:#f0f0f4;color:#656b7b}

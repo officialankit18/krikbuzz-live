@@ -52,7 +52,7 @@ function leaders(items){
   const avatar=document.createElement('span');avatar.className='leader-avatar';avatar.setAttribute('aria-hidden','true');avatar.textContent=initials(entry.name);
   const identity=document.createElement('span');identity.className='leader-identity';
   const name=document.createElement('strong');name.textContent=entry.name;identity.append(name);
-  if(entry.isDemo||user?.id===entry.id){const badge=document.createElement('span');badge.className='leader-badge';badge.textContent=entry.isDemo?'Demo':'You';identity.append(badge);}
+  if(entry.isDemo||user?.id===entry.id){const badge=document.createElement('span');badge.className='leader-badge';badge.textContent=entry.isDemo?'Simulated':'You';identity.append(badge);}
   const detail=document.createElement('small');detail.textContent=entry.played+' over'+(entry.played===1?'':'s')+' scored';identity.append(detail);
   const points=document.createElement('strong');points.className='leader-points';points.textContent=entry.points+' pts';
   row.append(rank,avatar,identity,points);
@@ -181,8 +181,8 @@ for(const link of document.querySelectorAll('header nav a')){
 const currentTitle=document.querySelector('[data-page="'+page+'"] h1');
 if(currentTitle)document.title=currentTitle.textContent.trim()+' · Krikbuzz Live';
 
-let seriesData, fixtureFilter='all', seriesRequest;
-const fixtureDate=new Intl.DateTimeFormat('en-IN',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+let seriesData, realData, fixtureFilter='all', seriesRequest;
+const fixtureDate=new Intl.DateTimeFormat('en-IN',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata',timeZoneName:'short'});
 function fixtureText(tag,value,className) {
  const node=document.createElement(tag);
  node.textContent=value;
@@ -192,40 +192,17 @@ function fixtureText(tag,value,className) {
 function teamLabel(team){
  const label=document.createElement('span');
  label.className='team-label';
- const flag=document.createElement('img');
- flag.className='country-flag';
- flag.src=team==='India'?'/flags/in.svg':'/flags/au.svg';
- flag.alt='';
- flag.width=28;
- flag.height=28;
- label.append(flag,document.createTextNode(team));
+ const flags={India:'in',Australia:'au','New Zealand':'nz','South Africa':'za',England:'eng'};
+ if(flags[team]){
+  const flag=document.createElement('img');
+  flag.className='country-flag';flag.src='/flags/'+flags[team]+'.svg';flag.alt='';flag.width=28;flag.height=28;
+  label.append(flag);
+ }else label.append(fixtureText('span',initials(team),'team-monogram'));
+ label.append(document.createTextNode(team));
  return label;
 }
 function renderSeries(){
- const filtered=seriesData.matches.filter(match=>fixtureFilter==='all'||match.status===fixtureFilter);
- $('seriesTitle').textContent=seriesData.name;
- $('seriesStatus').textContent=filtered.length?'':'No '+(fixtureFilter==='completed'?'completed':fixtureFilter)+' matches yet.';
- $('fixtures').replaceChildren(...filtered.map(match=>{
-  const card=document.createElement('li');
-  const top=document.createElement('div');top.className='fixture-header';
-  top.append(fixtureText('span','Match '+match.number),fixtureText('span',match.status,'fixture-badge '+match.status));
-  card.append(top);
-  const matchup=document.createElement('div');matchup.className='fixture-teams';
-  for(const [index,team] of match.teams.entries()){
-   const score=match.scores[index];
-   const line=document.createElement('div');
-   line.append(teamLabel(team),fixtureText('strong',score?score.runs+'/'+score.wickets:'—'));
-   matchup.append(line);
-  }
-  card.append(matchup);
-  const start=match.startsAt==null?'Starts after the current match': 'Started '+fixtureDate.format(match.startsAt);
-  card.append(fixtureText('small',start));
-  if(match.result)card.append(fixtureText('p',match.result,'fixture-result'));
-  if(match.status==='live'){
-   const watch=fixtureText('a','Watch live','fixture-link');watch.href='/match';card.append(watch);
-  }
-  return card;
- }));
+ $('standingsStatus').textContent='';
  $('seriesTable').replaceChildren(...seriesData.table.map(row=>{
   const tr=document.createElement('tr');
   const heading=document.createElement('th');heading.scope='row';heading.append(teamLabel(row.team));tr.append(heading);
@@ -233,11 +210,43 @@ function renderSeries(){
   return tr;
  }));
 }
+function renderReal(){
+ const filtered=realData.matches.filter(match=>fixtureFilter==='all'||match.status===fixtureFilter);
+ const refreshed=realData.matches.filter(match=>match.fetchedAt).map(match=>match.fetchedAt);
+ const latest=refreshed.length?Math.max(...refreshed):null;
+ const stale=realData.matches.some(match=>match.status==='stale');
+ $('seriesStatus').textContent=(latest?'Scores checked '+fixtureDate.format(latest)+'. ':'')+(stale?'Some source scores are stale; open Cricbuzz for the latest. ':'')+(filtered.length?'':`No ${fixtureFilter==='completed'?'completed':fixtureFilter} matches available.`);
+ $('fixtures').replaceChildren(...filtered.map(match=>{
+  const card=document.createElement('li');
+  const top=document.createElement('div');top.className='fixture-header';
+  top.append(fixtureText('span',match.series),fixtureText('span',match.status,'fixture-badge '+match.status));
+  card.append(top);
+  card.append(fixtureText('h2',match.teams.join(' vs ')+' · '+match.fixture,'fixture-title'));
+  const matchup=document.createElement('div');matchup.className='fixture-teams';
+  for(const [index,team] of match.teams.entries()){
+   const score=match.scores?.[index];
+   const line=document.createElement('div');line.className='real-team';
+   line.append(teamLabel(team),fixtureText('strong',score||'—'));
+   matchup.append(line);
+  }
+  card.append(matchup);
+  const start=match.startsAt?' · '+fixtureDate.format(Date.parse(match.startsAt)):'';
+  card.append(fixtureText('small',match.venue+start));
+  if(match.result)card.append(fixtureText('p',match.result,'fixture-result'));
+  if(match.status==='unavailable'||match.status==='stale')card.append(fixtureText('p',match.status==='stale'?'Last available score; source update is delayed.':'Score temporarily unavailable. Open the source for the latest update.','fixture-result'));
+  const watch=fixtureText('a','View on Cricbuzz ↗','fixture-link');watch.href=match.sourceUrl;watch.target='_blank';watch.rel='noopener noreferrer';card.append(watch);
+  return card;
+ }));
+}
+async function refreshReal(){
+ try{realData=await api('/api/real-matches');renderReal();}
+ catch{$('seriesStatus').textContent='Real match scores are unavailable. Open Cricbuzz for the latest results.';}
+}
 async function refreshSeries(){
  if(seriesRequest)return seriesRequest;
  seriesRequest=(async()=>{
   try{seriesData=await api('/api/series/demo');renderSeries();}
-  catch{if(!seriesData)$('seriesStatus').textContent='Schedule unavailable. Reconnect to try again.';}
+  catch{if(!seriesData)$('standingsStatus').textContent='Points table unavailable. Reconnect to try again.';}
   finally{seriesRequest=null;}
  })();
  return seriesRequest;
@@ -247,6 +256,7 @@ document.querySelector('.fixture-filters').addEventListener('click',event=>{
  if(!button)return;
  fixtureFilter=button.dataset.fixture;
  for(const option of button.parentElement.children)option.setAttribute('aria-pressed',String(option===button));
- if(seriesData)renderSeries();
+ if(realData)renderReal();
 });
 refreshSeries();
+if(page==='schedule'){void refreshReal();setInterval(refreshReal,120000);}

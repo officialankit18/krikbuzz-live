@@ -7,6 +7,15 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {once} from 'node:events';
 import {WebSocket} from 'ws';
+import {parseCricbuzzScore} from '../real-cricket.js';
+
+test('Cricbuzz score parser accepts the selected match and rejects other matches',()=>{
+ const detail={matchId:151239,state:'In Progress',inningsScoreList:[{batTeamName:'AUS',score:228,wickets:10,overs:75.4}]};
+ const page='<script>window.__data="'+JSON.stringify({matchScoreDetails:detail}).replaceAll('"','\\"')+'"</script>';
+ assert.deepEqual(parseCricbuzzScore(page,151239),detail);
+ assert.equal(parseCricbuzzScore(page,148041),null);
+ assert.equal(parseCricbuzzScore('<html>No score</html>',151239),null);
+});
 test('API contract, permissions, over scoring, ordered replay and 50-client fanout', {timeout:30000}, async t=>{
  const dir=mkdtempSync(join(tmpdir(),'krikbuzz-'));
  const port=38000+Math.floor(Math.random()*12000);

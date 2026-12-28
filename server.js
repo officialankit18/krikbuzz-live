@@ -1,5 +1,6 @@
 import { buildSeries } from './series.js';
 import { classifyQuestion } from './ask.js';
+import { realMatchFeed } from './real-cricket.js';
 import {setupPush} from './push.js';
 import http from 'node:http';
 import {OAuth2Client} from 'google-auth-library';
@@ -304,6 +305,7 @@ async function route(req,res) {
    return send(session(user));
   }
   if(req.method==='GET' && path==='/api/series/demo')return send(seriesSchedule());
+  if(req.method==='GET' && path==='/api/real-matches')return send(await realMatchFeed());
   if(req.method==='GET' && path==='/api/matches') return send({matches:[{id:'demo',name:'India vs Australia',teams,score,seq:db.prepare('SELECT COALESCE(MAX(seq),0) seq FROM balls').get().seq,aiConfigured}]});
   const match=path.match(/^\/api\/matches\/([^/]+)\/(balls|leaderboard|predictions|chat|ask|simulate)$/);
   if(match) {
@@ -371,7 +373,7 @@ async function route(req,res) {
    }
   }
   const pages=['/','/match','/schedule','/standings','/feed','/predictions','/leaderboard','/chat','/ask'];
-  if(req.method==='GET' && [...pages, '/app.js','/style.css','/pitch.js','/sw.js','/manifest.webmanifest','/icon.svg','/flags/in.svg','/flags/au.svg'].includes(path)) {
+  if(req.method==='GET' && [...pages, '/app.js','/style.css','/pitch.js','/sw.js','/manifest.webmanifest','/icon.svg','/flags/in.svg','/flags/au.svg','/flags/nz.svg','/flags/za.svg','/flags/eng.svg'].includes(path)) {
    const file=pages.includes(path)?'index.html':path.slice(1);
    res.writeHead(200,{'Content-Type':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':file.endsWith('.webmanifest')?'application/manifest+json':'application/javascript','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; style-src 'self' https://accounts.google.com/gsi/style; img-src 'self' data:; script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; base-uri 'none'; frame-ancestors 'none'"});
    return res.end(readFileSync(resolve(root,'public',file)));

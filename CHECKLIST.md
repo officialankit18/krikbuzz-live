@@ -30,7 +30,8 @@
 - [x] Runs, wickets, legal balls, overs and run rate are maintained in the delivery score snapshot.
 - [x] Wide deliveries do not count as legal balls.
 - [x] An end-to-end restart test verifies the stored score, sequence, leaderboard, chat and admin session. The next delivery continues the sequence.
-- [x] Schedule, results and points table show the simulated series at `/api/series/demo`.
+- [x] Real schedule shows selected Cricbuzz fixtures, scores and results with source links at `/api/real-matches`; simulated points table remains labelled separately at `/api/series/demo`.
+- [~] Real-source score refresh and stale state implemented; public hosting reliability and source-format continuity need observation.
 
 ## M3 Realtime
 - [x] Local test with 50 clients received balls under one second. Latest observed maximum was 12 ms on one machine.

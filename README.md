@@ -14,11 +14,11 @@ PORT selects the HTTP port. DATA_DIR must point to durable storage. Set LLM_PROV
 Deploy the Dockerfile on a continuously running service with a persistent volume mounted at /data and HTTPS/WSS enabled. Run exactly one replica. Use /api/health as the health check. The same origin serves the client, API and WebSocket. A stateless deployment needs a different persistence and simulator design. Keep the instance and disk provisioned through the evaluation period.
 
 ## Verification and AI usage
-See CHECKLIST.md for tested and pending features and ARCHITECTURE.md for the walkthrough. Codex assisted with server, UI, test design, documentation and local verification. At runtime, an optional LLM selects a commentary style, classifies chat, selects a stored answer and picks three innings highlights. The server renders commentary from recorded delivery facts. No external cricket feed is used.
+See CHECKLIST.md for tested and pending features and ARCHITECTURE.md for the walkthrough. Codex assisted with server, UI, test design, documentation and local verification. At runtime, an optional LLM selects a commentary style, classifies chat, selects a stored answer and picks three innings highlights. The server renders commentary from recorded delivery facts. The separate real-cricket schedule reads compact match facts from Cricbuzz.
 
 ## Submission draft
 An always-live T20 match centre streams sequenced deliveries and replays missed balls after reconnects.
-Fans predict over totals, follow the leaderboard and chat alongside the score. Four labelled demo participants also predict each upcoming over so a fresh demo leaderboard is populated. Their points are awarded only after an over finishes, using the same 10/3/0 rules as real fans.
+Fans predict over totals, follow the leaderboard and chat alongside the score. Four labelled simulated participants also predict upcoming overs so a fresh leaderboard is populated. Their points are awarded only after an over finishes, using the same 10/3/0 rules as real fans.
 The match assistant answers from stored innings facts and supports ball commentary and innings highlights.
 
 ## AI and animation update
@@ -34,5 +34,7 @@ Run `npm run test:live -- https://your-host.example` to check 50 connections and
 ## Render deployment
 Connect this public repository to Render as a Blueprint using render.yaml. Choose a paid service with its persistent disk and set LLM_API_KEY, GOOGLE_CLIENT_ID, ADMIN_EMAIL, ADMIN_PASSWORD and VAPID_SUBJECT as secret environment values. The Blueprint owns one continuously running service. Render checks /api/health. Its paid service and persistent disk keep the simulator and data available. GitHub Actions ping setup is pending because the connected GitHub token lacks workflow permission.
 
-## Demo series
-Schedule and Points table show the simulated India vs Australia T20 series. Fixtures display actual simulator start times, scores and match results. The next match starts when the current one ends. The team standings award two points for a win and one for a tie. Schedule and standings are available at GET /api/series/demo. The schedule shows up to 22 fixtures; standings count every completed demo match.
+## Real schedule and simulated standings
+The Schedule page shows selected current, upcoming and recently completed cricket fixtures from [Cricbuzz](https://www.cricbuzz.com/cricket-schedule/series/all), with direct source links on every card. `GET /api/real-matches` reads compact scores and match states from selected public Cricbuzz match pages on demand, caches them for two minutes, and marks scores stale after five minutes without an update. Recent completed results are recorded from linked Cricbuzz series pages. Source availability and page-format changes may interrupt this feed; the UI displays that state instead of inventing a score. This schedule is informational and does not drive the simulator or ball feed.
+
+The live India vs Australia T20 match and its Points table remain explicitly labelled as simulated. The scoreboard, predictions and leaderboard use the simulator's stored deliveries. The simulated series endpoint remains `GET /api/series/demo` for compatibility with the original match ID. Its team standings award two points for a win and one for a tie.

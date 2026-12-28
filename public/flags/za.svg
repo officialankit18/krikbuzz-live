@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" role="img" aria-label="Flag of South Africa">
+  <rect width="60" height="30" fill="#de3831"/>
+  <rect y="30" width="60" height="30" fill="#002395"/>
+  <path d="M0 0 31 30 0 60h15l29-22h16V22H44L15 0z" fill="#fff"/>
+  <path d="M0 5 27 30 0 55h10l31-23h19v-4H41L10 5z" fill="#ffb612"/>
+  <path d="M0 12 21 30 0 48h10l29-21h21v6H39L10 48H0z" fill="#007a4d"/>
+  <path d="M0 13 18 30 0 47z" fill="#000"/>
+</svg>

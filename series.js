@@ -37,5 +37,5 @@ export function buildSeries(teams, innings, liveScore) {
   const latest = matches.at(-1);
   if (latest.status !== 'upcoming') matches.push({ number: lastMatch + 1, status: 'upcoming', teams, scores: [null, null], winner: null, result: null, startsAt: null, endsAt: null });
   table.sort((a, b) => b.points - a.points || b.won - a.won);
-  return { name: 'India vs Australia T20 Demo Series', simulated: true, teams, matches: matches.slice(-22).reverse(), table };
+  return { name: 'India vs Australia T20 Simulation', simulated: true, teams, matches: matches.slice(-22).reverse(), table };
 }

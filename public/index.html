@@ -37,7 +37,7 @@
       </figure>
       <div class="heroContent">
         <div class="tag"><i></i><span id="connection">Connecting</span></div>
-        <p class="kicker">T20 &nbsp; / &nbsp; DEMO MATCH</p>
+        <p class="kicker">T20 &nbsp; / &nbsp; SIMULATED MATCH</p>
         <h1 class="match-title"><span class="hero-team"><img class="country-flag" src="/flags/in.svg" alt="" width="48" height="48">India</span><em>vs</em><span class="hero-team"><img class="country-flag" src="/flags/au.svg" alt="" width="48" height="48">Australia</span></h1>
         <p id="batting">Loading innings…</p>
         <div class="total" id="score">—</div>
@@ -45,19 +45,21 @@
       </div>
     </section>
     <section class="panel page" id="schedule" data-page="schedule" hidden>
-      <p class="kicker">T20 DEMO SERIES</p><h1 id="seriesTitle">Match schedule</h1>
+      <p class="kicker">CURRENT CRICKET SERIES</p><h1 id="seriesTitle">Real cricket schedule</h1>
+      <p class="schedule-intro">Current scores, upcoming fixtures and recent results from <a href="https://www.cricbuzz.com/cricket-schedule/series/all" target="_blank" rel="noopener noreferrer">Cricbuzz ↗</a>. This feed is separate from our simulated match.</p>
       <div class="fixture-filters" role="group" aria-label="Filter matches">
         <button type="button" data-fixture="all" aria-pressed="true">All matches</button>
         <button type="button" data-fixture="live" aria-pressed="false">Live</button>
         <button type="button" data-fixture="upcoming" aria-pressed="false">Upcoming</button>
         <button type="button" data-fixture="completed" aria-pressed="false">Results</button>
       </div>
-      <p id="seriesStatus" role="status">Loading match schedule…</p><ol id="fixtures"></ol>
+      <p id="seriesStatus" role="status">Loading Cricbuzz match data…</p><ol id="fixtures"></ol>
     </section>
     <section class="panel page" id="standings" data-page="standings" hidden>
-      <p class="kicker">T20 DEMO SERIES</p><h1>Points table</h1>
+      <p class="kicker">SIMULATED T20 SERIES</p><h1>Points table</h1>
+      <p id="standingsStatus" role="status">Loading standings…</p>
       <div class="table-scroll"><table aria-label="Series points"><thead><tr><th scope="col">Team</th><th scope="col">P</th><th scope="col">W</th><th scope="col">L</th><th scope="col">T</th><th scope="col">Pts</th></tr></thead><tbody id="seriesTable"></tbody></table></div>
-      <small>Win 2 points · Tie 1 point · Loss 0 points</small>
+      <small>Simulated India–Australia results · Win 2 points · Tie 1 point · Loss 0 points</small>
     </section>
     <section class="panel page" id="feed" data-page="feed" hidden>
       <p class="kicker">MATCH TIMELINE</p><h1>Ball by ball</h1>
@@ -73,7 +75,7 @@
     </section>
     <section class="panel page" id="leaderboard" data-page="leaderboard" hidden>
       <p class="kicker">FAN STANDINGS</p><h1>Leaderboard</h1>
-      <p class="leader-intro">Demo participants make predictions before each over. Points are awarded from completed overs using the same rules as fan predictions.</p>
+      <p class="leader-intro">Simulated participants make predictions before each over. Points are awarded from completed overs using the same rules as fan predictions.</p>
       <ol id="leaders"></ol>
     </section>
     <section class="panel page" id="community" data-page="chat" hidden>
