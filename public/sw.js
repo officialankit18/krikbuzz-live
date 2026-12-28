@@ -1,8 +1,8 @@
-const cacheName='krikbuzz-shell-v3';
-self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(['/','/style.css','/app.js','/pitch.js']))));
+const cacheName='krikbuzz-shell-v4';
+self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(['/','/style.css','/app.js','/pitch.js','/flags/in.svg','/flags/au.svg']))));
 self.addEventListener('fetch',event=>{
  const url=new URL(event.request.url);
- if(url.origin===self.location.origin && ['/','/style.css','/app.js','/pitch.js'].includes(url.pathname))event.respondWith(fetch(event.request).catch(()=>caches.match(event.request)));
+ if(url.origin===self.location.origin && ['/','/style.css','/app.js','/pitch.js','/flags/in.svg','/flags/au.svg'].includes(url.pathname))event.respondWith(fetch(event.request).catch(()=>caches.match(event.request)));
 });
 self.addEventListener('push',event=>{
  const message=event.data.json();

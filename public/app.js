@@ -12,7 +12,7 @@ function paint(s){
  state=s;
  const scoreNode=$('score');
  if(scoreNode.textContent!==s.runs+' / '+s.wickets){scoreNode.textContent=s.runs+' / '+s.wickets;scoreNode.classList.remove('score-pop');void scoreNode.offsetWidth;scoreNode.classList.add('score-pop');}
- $('batting').textContent=(s.innings%2?'India':'Australia')+' batting · Innings '+(s.innings%2?1:2);
+ $('batting').replaceChildren(teamLabel(s.innings%2?'India':'Australia'),document.createTextNode(' batting · Innings '+(s.innings%2?1:2)));
  $('overs').textContent=Math.floor(s.legalBalls/6)+'.'+s.legalBalls%6;
  $('pitchOver').textContent='OVER '+$('overs').textContent;
  $('rate').textContent=(s.legalBalls?s.runs*6/s.legalBalls:0).toFixed(2);
@@ -129,6 +129,18 @@ function fixtureText(tag,value,className) {
  if(className)node.className=className;
  return node;
 }
+function teamLabel(team){
+ const label=document.createElement('span');
+ label.className='team-label';
+ const flag=document.createElement('img');
+ flag.className='country-flag';
+ flag.src=team==='India'?'/flags/in.svg':'/flags/au.svg';
+ flag.alt='';
+ flag.width=28;
+ flag.height=28;
+ label.append(flag,document.createTextNode(team));
+ return label;
+}
 function renderSeries(){
  const filtered=seriesData.matches.filter(match=>fixtureFilter==='all'||match.status===fixtureFilter);
  $('seriesTitle').textContent=seriesData.name;
@@ -142,7 +154,7 @@ function renderSeries(){
   for(const [index,team] of match.teams.entries()){
    const score=match.scores[index];
    const line=document.createElement('div');
-   line.append(fixtureText('span',team),fixtureText('strong',score?score.runs+'/'+score.wickets:'—'));
+   line.append(teamLabel(team),fixtureText('strong',score?score.runs+'/'+score.wickets:'—'));
    matchup.append(line);
   }
   card.append(matchup);
@@ -156,7 +168,7 @@ function renderSeries(){
  }));
  $('seriesTable').replaceChildren(...seriesData.table.map(row=>{
   const tr=document.createElement('tr');
-  const heading=fixtureText('th',row.team);heading.scope='row';tr.append(heading);
+  const heading=document.createElement('th');heading.scope='row';heading.append(teamLabel(row.team));tr.append(heading);
   for(const value of [row.played,row.won,row.lost,row.tied,row.points])tr.append(fixtureText('td',value));
   return tr;
  }));

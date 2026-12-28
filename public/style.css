@@ -74,3 +74,13 @@ header nav a.active{background:#e8e7fb;color:#193f8e}
 #standings th:first-child{text-align:left}
 #standings td:last-child{font-weight:800;color:#304f95}
 @media(max-width:1220px){header{flex-wrap:wrap}header nav{order:3;width:100%;overflow:auto;scrollbar-width:none}}
+.match-title{display:flex;align-items:center;flex-wrap:wrap;gap:.12em .3em;max-width:63%;font-size:clamp(30px,4vw,54px)}
+.hero-team,.team-label{display:inline-flex;align-items:center;gap:.35em;white-space:nowrap}
+.country-flag{display:inline-block;flex:none;width:28px;height:28px;object-fit:cover;border:1px solid #ffffffa8;border-radius:50%;box-shadow:0 2px 8px #1d2e5240;vertical-align:middle}
+.hero-team .country-flag{width:clamp(28px,3vw,42px);height:clamp(28px,3vw,42px);border-width:2px}
+.fixture-teams .team-label{font-weight:700}
+#standings .team-label{font-weight:750}
+#standings .country-flag{width:22px;height:22px}
+#batting{display:flex;align-items:center;gap:.25em}
+#batting .country-flag{width:20px;height:20px}
+@media(max-width:700px){.match-title{max-width:100%;font-size:clamp(29px,8vw,45px)}.hero-team .country-flag{width:30px;height:30px}}
