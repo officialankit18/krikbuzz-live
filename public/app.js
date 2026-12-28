@@ -17,10 +17,18 @@ function paint(s){
  $('pitchOver').textContent='OVER '+$('overs').textContent;
  $('rate').textContent=(s.legalBalls?s.runs*6/s.legalBalls:0).toFixed(2);
  $('target').textContent=s.target||'—';
+ $('mobileScore').textContent=(s.innings%2?'IND':'AUS')+' '+s.runs+'/'+s.wickets;
+ $('mobileOvers').textContent='('+Math.floor(s.legalBalls/6)+'.'+s.legalBalls%6+')';
+ $('mobileRate').textContent=$('rate').textContent;
+ $('mobileTarget').textContent=$('target').textContent;
+ $('mobileWickets').textContent=s.wickets+'/10';
+ $('mobileSituation').textContent=(s.innings%2?'India':'Australia')+' batting · Innings '+(s.innings%2?1:2)+(s.target?' · '+Math.max(0,s.target-s.runs)+' to win':'');
  const end=s.wickets>=10||s.legalBalls>=120||(s.target&&s.runs>=s.target);
  next={innings:s.innings+(end?1:0),over:end?1:Math.floor(s.legalBalls/6)+1+Number(Boolean(s.legalBalls%6||s.overRuns))};
  $('upcoming').textContent=next.over>20?'Prediction window opens at the innings break.':'How many runs in over '+next.over+'?';
+ $('mobileUpcoming').textContent=next.over>20?'Prediction opens at innings break.':'Over '+next.over+' · Innings '+next.innings;
  for(const button of $('buckets').children)button.disabled=next.over>20;
+ for(const button of $('mobileBuckets').children)button.disabled=next.over>20;
 }
 let replaying=true, replayScore;
 function delivery(b){
@@ -35,6 +43,13 @@ function delivery(b){
  desc.textContent=b.commentary||(b.wicket?'Wicket':!b.legal?'Wide ball':b.runs+' run'+(b.runs===1?'':'s'));
  meta.textContent='Over '+b.over+' · '+b.batter+' · #'+seq;
  desc.append(meta);item.append(chip,desc);if(!replaying)item.classList.add('ball-enter');$('balls').prepend(item);rows.set(seq,desc);
+ if(!replaying){
+  $('mobileBall').textContent='Over '+b.over+' · '+b.batter+' · '+(b.wicket?'Wicket':b.runs+' run'+(b.runs===1?'':'s'));
+  $('mobileComment').textContent=b.commentary||'Commentary pending…';
+  const recent=$('mobileRecent'), result=document.createElement('span');result.textContent=b.wicket?'W':b.legal?b.runs:'Wd';result.className=b.wicket?'wicket':b.runs>=4?'boundary':'';
+  if(recent.firstElementChild?.textContent==='Waiting for the next ball')recent.replaceChildren();
+  recent.append(result);while(recent.children.length>6)recent.firstElementChild.remove();
+ }
  if(rows.size>40){rows.delete(rows.keys().next().value);$('balls').lastChild.remove();}
 }
 function list(id,items,format,empty){
@@ -44,7 +59,7 @@ function list(id,items,format,empty){
 let lastLeaders=[];
 function leaders(items){
  lastLeaders=items;
- if(!items.length){list('leaders',[],x=>x,'No predictions yet.');return;}
+ if(!items.length){list('leaders',[],x=>x,'No predictions yet.');$('mobileRank').textContent='See fan standings ↗';return;}
  $('leaders').replaceChildren(...items.map((entry,index)=>{
   const row=document.createElement('li');row.className='leader-row';
   if(user?.id===entry.id)row.classList.add('leader-you');
@@ -58,9 +73,11 @@ function leaders(items){
   row.append(rank,avatar,identity,points);
   return row;
  }));
+ const own=items.findIndex(entry=>entry.id===user?.id);
+ $('mobileRank').textContent=own<0?'See fan standings ↗':'Your rank #'+(own+1)+' · '+items[own].points+' points ↗';
 }
 let chats=[];
-function showChats(){list('messages',chats,x=>x.name+' · '+x.text,'Start the match conversation.');$('messages').scrollTop=$('messages').scrollHeight;}
+function showChats(){list('messages',chats,x=>x.name+' · '+x.text,'Start the match conversation.');$('messages').scrollTop=$('messages').scrollHeight;$('mobileChat').textContent=chats.length?chats.at(-1).name+': '+chats.at(-1).text:'Open match conversation ↗';}
 async function sync(){
  try{
  if(!seq){const data=await api('/api/matches');const m=data.matches[0];paint(m.score);seq=Math.max(0,m.seq-40);}
@@ -71,11 +88,11 @@ async function sync(){
  if(m.type==='ball'){delivery(m);if(!replaying)void refreshSeries();}
  if(m.type==='ready'){
  replaying=false;if(replayScore){paint(replayScore);localStorage.score=JSON.stringify(replayScore);}
- $('connection').textContent='Live now';
+ $('connection').textContent='Live now';$('mobileConnection').textContent='WebSocket connected · Live';
  void refreshSeries();
  try{const [board,history]=await Promise.all([api(base+'leaderboard'),api(base+'chat')]);leaders(board.entries);chats=Array.from(new Map([...history.messages,...chats].map(x=>[x.id,x])).values()).sort((a,b)=>a.id-b.id).slice(-80);showChats();}catch{$('chatResult').textContent='Could not load fan zone.';}
  }
- if(m.type==='commentary'&&rows.has(m.seq))rows.get(m.seq).firstChild.textContent=m.commentary;
+ if(m.type==='commentary'&&rows.has(m.seq)){rows.get(m.seq).firstChild.textContent=m.commentary;if(m.seq===seq)$('mobileComment').textContent=m.commentary;}
  if(m.type==='summary'){$('summary').hidden=false;list('highlights',m.highlights,x=>x,'');}
  if(m.type==='leaderboard')leaders(m.entries);
  if(m.type==='chat'){chats.push(m.message);chats=chats.slice(-80);showChats();}
@@ -83,7 +100,7 @@ async function sync(){
  socket.onclose=retry;
  }catch{retry();}
 }
-function retry(){$('connection').textContent='Reconnecting…';setTimeout(sync,1500);}
+function retry(){$('connection').textContent='Reconnecting…';$('mobileConnection').textContent='Reconnecting to live match…';setTimeout(sync,1500);}
 try{if(localStorage.score)paint(JSON.parse(localStorage.score));}catch{}
 function initials(name){return name.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('').toUpperCase();}
 function account(){
@@ -133,6 +150,9 @@ $('switch').onclick=()=>{signup=!signup;$('nameLabel').hidden=!signup;$('auth').
 $('auth').onsubmit=async e=>{e.preventDefault();try{const r=await api('/api/auth/'+(signup?'signup':'login'),Object.fromEntries(new FormData(e.target)));token=sessionStorage.token=r.token;user=r.user;account();void refreshProfile();e.target.reset();$('authResult').textContent='';$('modal').close();}catch(err){$('authResult').textContent=err.message;}};
 async function action(path,data,id,done){if(!token){$('modal').showModal();return;}$(id).textContent='Sending…';try{const r=await api(base+path,data);$(id).textContent=done(r);}catch(err){$(id).textContent=err.message;}}
 $('buckets').onclick=e=>{if(e.target.tagName==='BUTTON'&&next){const bet={...next,bucket:e.target.textContent};action('predictions',bet,'prediction',()=> 'Saved '+bet.bucket+' for over '+bet.over+'.');}};
+ $('mobileBuckets').onclick=e=>{const button=e.target.closest('[data-bucket]');if(!button||!next)return;const bet={...next,bucket:button.dataset.bucket};action('predictions',bet,'mobilePrediction',()=>{for(const option of $('mobileBuckets').children)option.classList.toggle('selected',option===button);return 'Saved '+bet.bucket+' for over '+bet.over+'.';});};
+ $('mobileAskForm').onsubmit=e=>{e.preventDefault();action('ask',Object.fromEntries(new FormData(e.target)),'mobileAskResult',r=>r.answer);};
+ for(const button of document.querySelectorAll('[data-mobile-question]'))button.onclick=()=>{$('mobileQuestion').value=button.dataset.mobileQuestion;$('mobileAskForm').requestSubmit();};
 for(const key of ['ask','chat'])$(key==='ask'?'askForm':key).onsubmit=e=>{e.preventDefault();action(key,Object.fromEntries(new FormData(e.target)),key+'Result',r=>{if(key==='chat'){e.target.reset();return r.moderation==='local'?'Sent · local safety filter active; AI moderation unavailable.':'Sent';}return r.answer||'Sent';});};
 document.querySelector('.ask-prompts').addEventListener('click',event=>{
  const button=event.target.closest('[data-question]');
@@ -141,11 +161,13 @@ document.querySelector('.ask-prompts').addEventListener('click',event=>{
  $('askForm').elements.question.focus();
 });
 const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(Speech){$('voice').hidden=false;$('voice').onclick=()=>{const rec=new Speech();rec.lang='en-IN';rec.onresult=e=>{$('askForm').elements.question.value=e.results[0][0].transcript;};rec.onerror=()=>$('askResult').textContent='Microphone unavailable. Type your question.';rec.start();};}
+if(Speech){$('voice').hidden=false;$('mobileVoice').hidden=false;const listen=(input,result)=>{const rec=new Speech();rec.lang='en-IN';rec.onresult=e=>{input.value=e.results[0][0].transcript;input.focus();};rec.onerror=()=>result.textContent='Microphone unavailable. Type your question.';rec.start();};$('voice').onclick=()=>listen($('askForm').elements.question,$('askResult'));$('mobileVoice').onclick=()=>listen($('mobileQuestion'),$('mobileAskResult'));}
 sync();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 if('PushManager' in window && 'serviceWorker' in navigator){
  $('alerts').hidden=false;
+ $('mobileAlerts').hidden=false;
+ $('mobileAlerts').onclick=()=>$('alerts').click();
  $('alerts').onclick=async()=>{
   if(!token){$('modal').showModal();return;}
   try{
@@ -172,7 +194,10 @@ if('PushManager' in window && 'serviceWorker' in navigator){
  }catch{}
 })();
 const page=location.pathname==='/'?'match':location.pathname.slice(1).replace(/\/$/,'');
+document.body.dataset.page=page;
+$('mobileDashboard').hidden=page!=='match';
 for(const section of document.querySelectorAll('[data-page]'))section.hidden=section.dataset.page!==page;
+for(const link of document.querySelectorAll('.bottom-nav a')){if(link.pathname==='/'+page){link.classList.add('active');link.setAttribute('aria-current','page');}}
 for(const link of document.querySelectorAll('header nav a')){
  const active=link.pathname==='/'+page;
  link.classList.toggle('active',active);

@@ -24,6 +24,7 @@
       <a href="/chat">Fan chat</a>
       <a href="/ask">Ask AI</a>
     </nav>
+    <button id="mobileAlerts" type="button" hidden aria-label="Enable wicket notifications">♧</button>
     <button id="account" type="button" aria-haspopup="dialog">Sign in ↗</button>
   </header>
   <main>
@@ -44,6 +45,34 @@
         <div class="metrics"><span>OVERS <b id="overs">—</b></span><span>RUN RATE <b id="rate">—</b></span><span>TARGET <b id="target">—</b></span></div>
       </div>
     </section>
+    <div id="mobileDashboard" class="mobile-dashboard" aria-label="Match quick view">
+      <div class="mobile-status"><span class="status-dot"></span><span id="mobileConnection">Connecting to live match…</span><a href="/schedule">Real fixtures ↗</a></div>
+      <section class="mobile-card mobile-score" aria-label="Live score">
+        <p class="mobile-kicker">SIMULATED T20 · INDIA VS AUSTRALIA</p>
+        <div class="mobile-scoreline"><strong id="mobileScore">—</strong><span id="mobileOvers">(—)</span></div>
+        <p id="mobileSituation">Loading scorecard…</p>
+        <div class="mobile-metrics"><span>Run rate <b id="mobileRate">—</b></span><span>Target <b id="mobileTarget">—</b></span><span>Wickets <b id="mobileWickets">—</b></span></div>
+        <div class="mobile-recent" id="mobileRecent" aria-label="Recent deliveries"><span>Waiting for the next ball</span></div>
+      </section>
+      <section class="mobile-card mobile-feed" aria-label="Latest ball">
+        <div class="mobile-card-head"><h2>🔥 Live ball & commentary</h2><a href="/feed">Full feed ↗</a></div>
+        <p id="mobileBall">Waiting for the first delivery…</p><p class="mobile-comment" id="mobileComment">Ball commentary will appear here.</p>
+      </section>
+      <section class="mobile-card mobile-predict" aria-label="Predict next over">
+        <div class="mobile-card-head"><h2>🔮 Predict next over</h2><a href="/predictions">Details ↗</a></div>
+        <p id="mobileUpcoming">Loading prediction window…</p>
+        <div class="mobile-buckets" id="mobileBuckets"><button type="button" data-bucket="0-5">0–5 runs</button><button type="button" data-bucket="6-10">6–10 runs</button><button type="button" data-bucket="11+">11+ runs</button></div>
+        <output id="mobilePrediction" role="status"></output><small>10 points exact · 3 points adjacent</small>
+      </section>
+      <section class="mobile-card mobile-ask" aria-label="Ask the match">
+        <div class="mobile-card-head"><h2>🤖 Ask the match</h2><a href="/ask">Open AI ↗</a></div>
+        <div class="mobile-prompts"><button type="button" data-mobile-question="Who is the top scorer?">Top scorer</button><button type="button" data-mobile-question="What is the run rate?">Run rate</button><button type="button" data-mobile-question="What is the current score?">Current score</button></div>
+        <form id="mobileAskForm"><label class="sr-only" for="mobileQuestion">Question about the match</label><input id="mobileQuestion" name="question" maxlength="500" required placeholder="Ask about score, run rate…"><button id="mobileVoice" type="button" hidden aria-label="Speak question">🎙</button><button type="submit" aria-label="Ask question">↗</button></form>
+        <output id="mobileAskResult" role="status"></output>
+      </section>
+      <a class="mobile-card mobile-link" href="/chat"><span>💬 Fan chat</span><span id="mobileChat">Open match conversation ↗</span></a>
+      <a class="mobile-card mobile-link" href="/leaderboard"><span>🏆 Leaderboard</span><span id="mobileRank">See fan standings ↗</span></a>
+    </div>
     <section class="panel page" id="schedule" data-page="schedule" hidden>
       <p class="kicker">CURRENT CRICKET SERIES</p><h1 id="seriesTitle">Real cricket schedule</h1>
       <p class="schedule-intro">Current scores, upcoming fixtures and recent results from <a href="https://www.cricbuzz.com/cricket-schedule/series/all" target="_blank" rel="noopener noreferrer">Cricbuzz ↗</a>. This feed is separate from our simulated match.</p>
@@ -97,6 +126,7 @@
       <button id="voice" hidden>Use microphone</button><output id="askResult" role="status"></output>
     </section>
   </main>
+  <nav class="bottom-nav" aria-label="Mobile navigation"><a href="/match"><span>⌂</span>Home</a><a href="/predictions"><span>◎</span>Predict</a><a href="/chat"><span>◯</span>Chat</a><a href="/ask"><span>✧</span>Ask AI</a><a href="/leaderboard"><span>♜</span>Leaders</a></nav>
   <dialog id="modal"><form id="auth">
     <button type="button" id="close" aria-label="Close">×</button><h2 id="title">Sign in</h2>
     <label id="nameLabel" hidden>Name<input name="name" maxlength="60" autocomplete="name"></label>

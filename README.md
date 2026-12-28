@@ -1,6 +1,8 @@
 # Krikbuzz Live
 A mobile cricket match centre with an always-running India vs Australia T20 simulation. The header opens separate Live match, Schedule, Points table, Ball by ball, Predictions, Leaderboard, Fan chat and Ask AI pages. Open match data without signing in. Sign in to predict an over, chat or ask a question.
 
+On phones, the match page also presents a compact scorecard, recent-ball chips, latest commentary, prediction controls, grounded Ask form, chat preview and personal leaderboard rank. A fixed bottom bar opens the five main fan destinations. Each quick-view figure comes from the same live simulator, chat and leaderboard endpoints as the full pages.
+
 ## Run
 Use Node 24. From the repository root run `npm ci`, copy `.env.example` to `.env`, replace the example admin password and run `npm start`. Open http://localhost:3000. The simulator produces one delivery every ten seconds by default and resumes from SQLite after a restart. Run `npm test` for the local contract suite.
 
