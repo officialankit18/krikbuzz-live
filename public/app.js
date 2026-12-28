@@ -18,6 +18,8 @@ function paint(s){
  $('rate').textContent=(s.legalBalls?s.runs*6/s.legalBalls:0).toFixed(2);
  $('target').textContent=s.target||'—';
  $('mobileScore').textContent=(s.innings%2?'IND':'AUS')+' '+s.runs+'/'+s.wickets;
+ $('mobileBattingFlag').src=s.innings%2?'/flags/in.svg':'/flags/au.svg';
+ $('mobileBattingFlag').alt=(s.innings%2?'India':'Australia')+' batting';
  $('mobileOvers').textContent='('+Math.floor(s.legalBalls/6)+'.'+s.legalBalls%6+')';
  $('mobileRate').textContent=$('rate').textContent;
  $('mobileTarget').textContent=$('target').textContent;
