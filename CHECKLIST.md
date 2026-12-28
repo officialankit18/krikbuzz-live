@@ -51,15 +51,15 @@
 - [x] Per-user limit is five messages in ten seconds.
 - [x] Abuse rejection responds with HTTP 422 and the blocked message stays out of stored chat. Both checks use the contract test fixture.
 - [x] A quota failure test verifies chat remains usable with a labelled local abuse filter; obvious abuse still returns HTTP 422.
-- [~] Gemini moderation is implemented, but the current key returns HTTP 429 RESOURCE_EXHAUSTED. Sustained provider moderation needs available quota. The local filter is less comprehensive.
+- [~] A newly supplied Gemini key returned HTTP 200 in one local probe and was saved as the Render secret. Sustained moderation quota is not yet verified. The local fallback filter is less comprehensive.
 
 ## M6 AI
-- [x] Per-ball commentary uses delivery facts only and is queued after live ball broadcast.
+- [x] Per-ball commentary is queued after live ball broadcast. The AI chooses a style; the server builds the final line from stored delivery facts, so it cannot contradict the recorded runs or wicket.
 - [x] Commentary failures are saved for retry.
 - [x] Ask answers top scorer directly from stored batting runs.
 - [x] Common score, top scorer, run rate, target, wickets, overs, batting and last-ball questions use server-computed facts. Greetings show supported questions.
 - [x] Unsupported questions and AI quota failures return a grounded refusal instead of HTTP 503. The AI can only select from server-computed facts.
-- [~] Gemini support is implemented. A demo Gemini request succeeded once. Subsequent calls hit HTTP 429, so ongoing AI commentary, moderation and general Q&A need quota verification.
+- [~] Gemini support is implemented. The new key passed a local HTTP 200 probe and Render accepted the secret update. Ongoing quota and provider features are not yet verified on the live service.
 - [x] The mock-provider end-to-end test receives exactly three innings highlights over WebSocket, derived from stored deliveries.
 
 ## M7 Product quality

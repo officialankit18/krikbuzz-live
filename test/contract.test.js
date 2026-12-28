@@ -15,7 +15,7 @@ test('API contract, permissions, over scoring, ordered replay and 50-client fano
   const {messages}=JSON.parse(raw);
   const prompt=messages[0].content, input=JSON.parse(messages[1].content);
   let content='unknown';
-  if(prompt.startsWith('Write one short'))content=input.wicket?'The batter is out.':input.wide?'A wide delivery.':input.runs+' runs on the board.';
+  if(prompt.startsWith('Choose one commentary style'))content='B';
   if(Array.isArray(input))content=JSON.stringify(input.slice(0,3).map(ball=>ball.seq));
   if(prompt.startsWith('Moderate'))content=input==='Mock blocked phrase'?'BLOCK':'ALLOW';
   if(prompt.startsWith('Moderate') && input==='Quota test message'){res.writeHead(429,{'Content-Type':'application/json'});return res.end(JSON.stringify({error:{status:'RESOURCE_EXHAUSTED'}}));}
@@ -73,7 +73,7 @@ test('API contract, permissions, over scoring, ordered replay and 50-client fano
  assert.equal((await call(match+'predictions',prediction,fan.token)).status,409);
  await new Promise(r=>setTimeout(r,80));
  const {balls}=await call(match+'balls?since=0');
- assert.ok(balls.some(b=>/on the board|The batter is out|A wide delivery/.test(b.commentary)));
+ assert.ok(balls.every(b=>b.commentary===`${b.batter} adds 6 runs.`));
  const seqs=balls.map(b=>b.seq);
  for(const feed of feeds){assert.deepEqual(feed.map(b=>b.seq),seqs);assert.ok(feed.every(b=>b.received-b.createdAt<1000));}
  const board=(await call(match+'leaderboard')).entries;

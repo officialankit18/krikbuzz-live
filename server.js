@@ -104,16 +104,21 @@ setInterval(()=>{
   if(!activeJobs.has(job.seq) && commentaryPending<jobLimit)void comment(decode(db.prepare('SELECT * FROM balls WHERE seq=?').get(job.seq)));
  }
 },1000).unref();
+function commentaryLine(ball,style){
+ if(ball.wicket)return style==='B'?`${ball.batter} is out on this delivery.`:`Wicket! ${ball.batter} is out.`;
+ if(!ball.legal)return style==='B'?'A wide delivery adds one extra.':'Wide ball. One extra to the batting side.';
+ if(ball.batRuns===0)return style==='B'?`${ball.batter} faces a dot ball.`:`Dot ball to ${ball.batter}.`;
+ const runs=`${ball.batRuns} run${ball.batRuns===1?'':'s'}`;
+ return style==='B'?`${ball.batter} adds ${runs}.`:`${ball.batter} scores ${runs}.`;
+}
 async function comment(ball) {
  if (commentaryPending >= jobLimit) return;
  commentaryPending++;
  activeJobs.add(ball.seq);
  try {
-  const facts = { batter:ball.batter, runs:ball.runs, wicket:Boolean(ball.wicket), wide:!ball.legal };
-  const commentary = await llm('Write one short cricket commentary sentence using only the supplied delivery facts. Describe the outcome. Never invent shot direction, bowling style, dismissal method, other players, match context or statistics. No markdown.', facts);
-  if (!commentary || commentary.length > 220 || /[\r\n]/.test(commentary)) throw new Error('Invalid commentary line');
-  const numbers = commentary.match(/\d+/g) || [];
-  if (numbers.some(n => Number(n) !== ball.runs)) throw new Error('Unsupported commentary statistic');
+  const facts = { batter:ball.batter, runs:ball.batRuns, wicket:Boolean(ball.wicket), wide:!ball.legal };
+  const selected = await llm('Choose one commentary style for the supplied delivery. Return exactly A or B. The server will build the final factual sentence from the delivery data. No other text.', facts);
+  const commentary=commentaryLine(ball,selected==='B'?'B':'A');
   db.prepare('UPDATE balls SET commentary=? WHERE seq=?').run(commentary, ball.seq);
   db.prepare('DELETE FROM ai_jobs WHERE seq=?').run(ball.seq);
   broadcast({type:'commentary',seq:ball.seq,commentary});

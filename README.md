@@ -14,7 +14,7 @@ PORT selects the HTTP port. DATA_DIR must point to durable storage. Set LLM_PROV
 Deploy the Dockerfile on a continuously running service with a persistent volume mounted at /data and HTTPS/WSS enabled. Run exactly one replica. Use /api/health as the health check. The same origin serves the client, API and WebSocket. A stateless deployment needs a different persistence and simulator design. Keep the instance and disk provisioned through the evaluation period.
 
 ## Verification and AI usage
-See CHECKLIST.md for tested and pending features and ARCHITECTURE.md for the walkthrough. Codex assisted with server, UI, test design, documentation and local verification. At runtime, an optional LLM selects grounded commentary, classifies chat, selects a stored answer and picks three innings highlights. No external cricket feed is used.
+See CHECKLIST.md for tested and pending features and ARCHITECTURE.md for the walkthrough. Codex assisted with server, UI, test design, documentation and local verification. At runtime, an optional LLM selects a commentary style, classifies chat, selects a stored answer and picks three innings highlights. The server renders commentary from recorded delivery facts. No external cricket feed is used.
 
 ## Submission draft
 An always-live T20 match centre streams sequenced deliveries and replays missed balls after reconnects.
