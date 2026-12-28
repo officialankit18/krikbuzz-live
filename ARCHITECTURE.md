@@ -9,6 +9,8 @@ flowchart LR
 ## Data model
 Users own expiring bearer sessions, chat messages and predictions. Balls have a monotonically increasing primary key, match and innings identifiers, the batting outcome and a post-delivery score snapshot. Innings IDs increase across demo loops. Two consecutive innings form one match cycle. A unique database constraint covers user, match, innings and over for each prediction. AI jobs reference committed balls. Summaries store validated highlights for completed innings.
 
+Four passwordless demo accounts are seeded for presentation. They cannot sign in. They submit predictions only for the next unopened over and use the same unique constraint and scoring transaction as fans. The leaderboard shows the current two-innings match cycle and marks demo entries, so points are never presented as real fan activity.
+
 ## Replay and scoring
 A transaction inserts each ball, updates over points and enqueues commentary when enabled. Broadcast starts after commit. WebSocket upgrade reads every sequence greater than the cursor in order and registers the subscriber in the same synchronous event-loop turn. Simulation cannot interleave these steps. A slow client reconnects to replay. The web client deduplicates by sequence and requests recent history on first load. Wides score extras without advancing legal balls. Odd batting runs and ends of overs swap strike. Wickets bring the next batter in. A partial terminal over settles on its actual total.
 

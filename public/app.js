@@ -41,7 +41,24 @@ function list(id,items,format,empty){
  const nodes=(items.length?items.map(format):[empty]).map(text=>{const li=document.createElement('li');li.textContent=text;return li;});
  $(id).replaceChildren(...nodes);
 }
-const leaders=items=>list('leaders',items,(x,i)=>(i+1)+'. '+x.name+' · '+x.points+' pts','No predictions yet.');
+let lastLeaders=[];
+function leaders(items){
+ lastLeaders=items;
+ if(!items.length){list('leaders',[],x=>x,'No predictions yet.');return;}
+ $('leaders').replaceChildren(...items.map((entry,index)=>{
+  const row=document.createElement('li');row.className='leader-row';
+  if(user?.id===entry.id)row.classList.add('leader-you');
+  const rank=document.createElement('span');rank.className='leader-rank';rank.textContent='#'+(index+1);
+  const avatar=document.createElement('span');avatar.className='leader-avatar';avatar.setAttribute('aria-hidden','true');avatar.textContent=initials(entry.name);
+  const identity=document.createElement('span');identity.className='leader-identity';
+  const name=document.createElement('strong');name.textContent=entry.name;identity.append(name);
+  if(entry.isDemo||user?.id===entry.id){const badge=document.createElement('span');badge.className='leader-badge';badge.textContent=entry.isDemo?'Demo':'You';identity.append(badge);}
+  const detail=document.createElement('small');detail.textContent=entry.played+' over'+(entry.played===1?'':'s')+' scored';identity.append(detail);
+  const points=document.createElement('strong');points.className='leader-points';points.textContent=entry.points+' pts';
+  row.append(rank,avatar,identity,points);
+  return row;
+ }));
+}
 let chats=[];
 function showChats(){list('messages',chats,x=>x.name+' · '+x.text,'Start the match conversation.');$('messages').scrollTop=$('messages').scrollHeight;}
 async function sync(){
@@ -79,6 +96,7 @@ function account(){
 }
 function showProfile(data){
  user=data.user;account();
+ if(lastLeaders.length)leaders(lastLeaders);
  $('profileAvatar').textContent=initials(user.name);
  $('profileRole').textContent=user.role==='admin'?'Admin':'Fan';
  $('profileEmail').textContent=user.email;

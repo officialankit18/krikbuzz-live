@@ -56,6 +56,9 @@ test('API contract, permissions, over scoring, ordered replay and 50-client fano
  assert.deepEqual((await call('/api/me',undefined,fan.token)).stats,{predictions:0,points:0,messages:0});
  assert.equal((await call('/api/me',{name:'Cricket Fan'},fan.token,'PATCH')).user.name,'Cricket Fan');
  const admin=await call('/api/auth/login',{email:'admin@test.local',password:'test-admin-123'});
+ const seeded=(await call(match+'leaderboard')).entries.filter(entry=>entry.isDemo);
+ assert.equal(seeded.length,4);
+ assert.ok(seeded.every(entry=>entry.points===0&&entry.played===0&&entry.predictions===1));
  assert.equal((await call(match+'simulate',{},fan.token)).status,403);
  const prediction={innings:1,over:1,bucket:'6-10'};
  const duplicate=await Promise.all([call(match+'predictions',prediction,fan.token),call(match+'predictions',prediction,fan.token)]);
@@ -77,6 +80,8 @@ test('API contract, permissions, over scoring, ordered replay and 50-client fano
  const seqs=balls.map(b=>b.seq);
  for(const feed of feeds){assert.deepEqual(feed.map(b=>b.seq),seqs);assert.ok(feed.every(b=>b.received-b.createdAt<1000));}
  const board=(await call(match+'leaderboard')).entries;
+ assert.deepEqual(board.filter(entry=>entry.isDemo).map(entry=>entry.points).sort((a,b)=>a-b),[0,3,10,10]);
+ assert.ok(board.filter(entry=>entry.isDemo).every(entry=>entry.played===1&&entry.predictions===2));
  const points=new Map(board.map(entry=>[entry.id,entry.points]));
  assert.equal(points.get(otherFans[0]),0);
  assert.equal(points.get(fan.user.id),3);

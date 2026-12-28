@@ -45,6 +45,7 @@
 - [x] Database unique constraint prevents a second prediction per fan and over.
 - [x] Completed overs score the stored prediction and update the leaderboard.
 - [x] A deterministic over verifies 10 points for the correct bucket, 3 for the adjacent bucket and 0 for the distant bucket. Concurrent duplicate submissions result in one saved entry.
+- [x] Four visibly labelled demo participants predict only unopened overs. A test verifies their zero-point pending state, scored points, and stable leaderboard after restart.
 
 ## M5 Fan chat
 - [x] Match chat stored in SQLite and broadcast over WebSocket.

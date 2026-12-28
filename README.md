@@ -18,7 +18,7 @@ See CHECKLIST.md for tested and pending features and ARCHITECTURE.md for the wal
 
 ## Submission draft
 An always-live T20 match centre streams sequenced deliveries and replays missed balls after reconnects.
-Fans predict over totals, follow the leaderboard and chat alongside the score.
+Fans predict over totals, follow the leaderboard and chat alongside the score. Four labelled demo participants also predict each upcoming over so a fresh demo leaderboard is populated. Their points are awarded only after an over finishes, using the same 10/3/0 rules as real fans.
 The match assistant answers from stored innings facts and supports ball commentary and innings highlights.
 
 ## AI and animation update

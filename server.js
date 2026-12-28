@@ -72,8 +72,35 @@ function seriesSchedule() {
  return value;
 }
 function leaderboard() {
- return db.prepare(`SELECT u.id,u.name,COALESCE(SUM(p.points),0) points,COUNT(p.points) played FROM users u JOIN predictions p ON u.id=p.userId WHERE p.matchId='demo' GROUP BY u.id ORDER BY points DESC,u.id LIMIT 50`).all();
+ const firstInnings=2*Math.floor((score.innings-1)/2)+1;
+ return db.prepare(`SELECT u.id,u.name,COALESCE(SUM(p.points),0) points,COUNT(p.points) played,COUNT(*) predictions,
+  CASE WHEN u.email LIKE 'demo-%@krikbuzz.invalid' THEN 1 ELSE 0 END isDemo
+  FROM users u JOIN predictions p ON u.id=p.userId
+  WHERE p.matchId='demo' AND p.innings BETWEEN ? AND ?
+  GROUP BY u.id ORDER BY points DESC,played DESC,u.id LIMIT 50`).all(firstInnings,firstInnings+1);
 }
+const demoFans=[
+ ['Aarav','demo-aarav@krikbuzz.invalid'],
+ ['Mira','demo-mira@krikbuzz.invalid'],
+ ['Kabir','demo-kabir@krikbuzz.invalid'],
+ ['Riya','demo-riya@krikbuzz.invalid']
+];
+for(const [name,email] of demoFans)db.prepare("INSERT OR IGNORE INTO users(email,name,password,role) VALUES(?,?,NULL,'fan')").run(email,name);
+function nextOpenOver(){
+ const ended=score.legalBalls>=120||score.wickets>=10||(score.target&&score.runs>=score.target);
+ return {innings:ended?score.innings+1:score.innings,over:ended?1:Math.floor(score.legalBalls/6)+1+Number(Boolean(score.legalBalls%6||score.overRuns))};
+}
+function seedDemoPredictions(){
+ const {innings,over}=nextOpenOver();
+ if(over>20)return;
+ const insert=db.prepare("INSERT OR IGNORE INTO predictions(userId,matchId,innings,over,bucket) VALUES(?,'demo',?,?,?)");
+ const buckets=['0-5','6-10','11+'];
+ for(const [index,[,email]] of demoFans.entries()){
+  const user=db.prepare('SELECT id FROM users WHERE email=?').get(email);
+  insert.run(user.id,innings,over,buckets[(innings+over+index)%buckets.length]);
+ }
+}
+seedDemoPredictions();
 let providerPausedUntil=0;
 async function llm(system, value) {
  const local = process.env.LLM_PROVIDER === 'ollama';
@@ -175,6 +202,7 @@ async function summarise(innings) {
  score=next;
  const ball=decode(db.prepare('SELECT * FROM balls WHERE seq=?').get(seq));
  broadcast(ball);
+ try{seedDemoPredictions();}catch(error){console.error('Demo predictions unavailable',error);}
  if(ball.wicket)void push.wicket(ball);
  if(completed || ended) broadcast({type:'leaderboard',entries:leaderboard()});
  if(aiConfigured && Date.now()>=providerPausedUntil)void comment(ball);
@@ -294,10 +322,8 @@ async function route(req,res) {
    const b=await body(req);
    if(action==='predictions') {
     if(!Number.isInteger(b.innings)||!Number.isInteger(b.over)||!['0-5','6-10','11+'].includes(b.bucket)) throw fail(400,'Invalid prediction');
-    const ended=score.legalBalls>=120||score.wickets>=10||(score.target&&score.runs>=score.target);
-    const targetInnings=ended?score.innings+1:score.innings;
-    const targetOver=ended?1:Math.floor(score.legalBalls/6)+1+(score.legalBalls%6>0||score.overRuns>0?1:0);
-    if(b.innings!==targetInnings||b.over!==targetOver||b.over>20) throw fail(409,'This over is locked. Predict the next unopened over.');
+    const upcoming=nextOpenOver();
+    if(b.innings!==upcoming.innings||b.over!==upcoming.over||b.over>20) throw fail(409,'This over is locked. Predict the next unopened over.');
     try {db.prepare("INSERT INTO predictions(userId,matchId,innings,over,bucket) VALUES(?,'demo',?,?,?)").run(user.id,b.innings,b.over,b.bucket);} catch(error) {if(error.message.includes('UNIQUE')) throw fail(409,'You already predicted this over');throw error;}
     return send({saved:true,innings:b.innings,over:b.over,bucket:b.bucket},201);
    }
