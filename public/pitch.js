@@ -20,15 +20,15 @@ function person(x, color, arm, bat) {
 }
 function draw(t,ball) {
   pen.clearRect(0,0,430,200);
-  const sky=pen.createLinearGradient(0,0,0,160);sky.addColorStop(0,'#cadaf3');sky.addColorStop(1,'#f6d7cb');
-  pen.fillStyle=sky;pen.fillRect(0,0,430,200);dot(350,45,19,'#ffe1c5');
-  for(let i=0;i<4;i++)stroke([[0,92+i*7],[85,101+i*6],[213,105+i*6],[345,99+i*6],[430,88+i*7]],i%2?'#9bafc8':'#adbfd4',6);
-  pen.fillStyle='#a8cbb9';pen.fillRect(0,124,430,76);
-  pen.fillStyle='#e6c6a4';pen.beginPath();pen.moveTo(45,147);pen.lineTo(360,147);pen.lineTo(391,170);pen.lineTo(26,170);pen.fill();
+  const sky=pen.createLinearGradient(0,0,0,160);sky.addColorStop(0,'#d7efff');sky.addColorStop(1,'#f7fcff');
+  pen.fillStyle=sky;pen.fillRect(0,0,430,200);dot(350,45,19,'#ffffff');
+  for(let i=0;i<4;i++)stroke([[0,92+i*7],[85,101+i*6],[213,105+i*6],[345,99+i*6],[430,88+i*7]],i%2?'#b6daf2':'#cde6f6',6);
+  pen.fillStyle='#a9d9ed';pen.fillRect(0,124,430,76);
+  pen.fillStyle='#f4fbff';pen.beginPath();pen.moveTo(45,147);pen.lineTo(360,147);pen.lineTo(391,170);pen.lineTo(26,170);pen.fill();
   for(const x of [56,350])for(let i=0;i<3;i++)stroke([[x+i*3,158],[x+i*3,135]],'#846651',2);
   const swing=Math.min(1,Math.max(0,(t-.53)/.16));
-  person(77,'#4a72aa',-2.4+2.5*Math.min(1,t/.24),false);
-  person(331,'#bb7861',-2.15-2.8*Math.sin(swing*Math.PI),true);
+  person(77,'#2679b5',-2.4+2.5*Math.min(1,t/.24),false);
+  person(331,'#f5faff',-2.15-2.8*Math.sin(swing*Math.PI),true);
   if(!ball)return;
   let x,y;
   if(t<.23){x=77+23*Math.cos(-2.4+2.5*t/.24);y=113+23*Math.sin(-2.4+2.5*t/.24);}
