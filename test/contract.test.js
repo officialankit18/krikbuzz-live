@@ -18,6 +18,7 @@ test('API contract, permissions, over scoring, ordered replay and 50-client fano
   if(prompt.startsWith('Write one short'))content=input.wicket?'The batter is out.':input.wide?'A wide delivery.':input.runs+' runs on the board.';
   if(Array.isArray(input))content=JSON.stringify(input.slice(0,3).map(ball=>ball.seq));
   if(prompt.startsWith('Moderate'))content=input==='Mock blocked phrase'?'BLOCK':'ALLOW';
+  if(prompt.startsWith('Moderate') && input==='Quota test message'){res.writeHead(429,{'Content-Type':'application/json'});return res.end(JSON.stringify({error:{status:'RESOURCE_EXHAUSTED'}}));}
   if(prompt.startsWith('Select the single') && input.question.includes('top scorer'))content='top';
   res.setHeader('Content-Type','application/json');res.end(JSON.stringify({choices:[{message:{content}}]}));
  });
@@ -41,10 +42,13 @@ test('API contract, permissions, over scoring, ordered replay and 50-client fano
  });
  await once(child.stdout,'data');
  const url='http://localhost:'+port, match='/api/matches/demo/';
- async function call(path,body,token){const r=await fetch(url+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+(token||''),'Content-Type':'application/json'},body:body&&JSON.stringify(body)});return {status:r.status,...await r.json()};}
+ async function call(path,body,token,method){const r=await fetch(url+path,{method:method||(body?'POST':'GET'),headers:{Authorization:'Bearer '+(token||''),'Content-Type':'application/json'},body:body&&JSON.stringify(body)});return {status:r.status,...await r.json()};}
  assert.equal((await call('/api/health')).status,'ok');
  const fan=await call('/api/auth/signup',{email:'fan@test.local',name:'Fan',password:'test-fan-123',role:'admin'});
  assert.equal(fan.user.role,'fan');
+ assert.equal((await call('/api/me')).status,401);
+ assert.deepEqual((await call('/api/me',undefined,fan.token)).stats,{predictions:0,points:0,messages:0});
+ assert.equal((await call('/api/me',{name:'Cricket Fan'},fan.token,'PATCH')).user.name,'Cricket Fan');
  const admin=await call('/api/auth/login',{email:'admin@test.local',password:'test-admin-123'});
  assert.equal((await call(match+'simulate',{},fan.token)).status,403);
  const prediction={innings:1,over:1,bucket:'6-10'};
@@ -81,6 +85,7 @@ test('API contract, permissions, over scoring, ordered replay and 50-client fano
  assert.match((await call(match+'ask',{question:'Who is the top scorer?'},fan.token)).answer,/runs/);
  assert.match((await call(match+'ask',{question:'Tomorrow weather?'},fan.token)).answer,/cannot answer/);
  assert.equal((await call(match+'chat')).messages.length,4);
+ assert.deepEqual((await call('/api/me',undefined,fan.token)).stats,{predictions:1,points:3,messages:4});
 
  for(const ws of sockets)ws.terminate();
  await stopServer();
@@ -108,4 +113,11 @@ test('API contract, permissions, over scoring, ordered replay and 50-client fano
  const finished=await summary;
  assert.equal(finished.innings,1);
  assert.deepEqual(finished.highlights,['Over 1 · A. Sharma · 6 runs','Over 1 · A. Sharma · 6 runs','Over 1 · A. Sharma · 6 runs']);
+ const fallbackFan=await call('/api/auth/signup',{email:'fallback@test.local',name:'Fallback Fan',password:'test-fan-123'});
+ const fallback=await call(match+'chat',{text:'Quota test message'},fallbackFan.token);
+ assert.equal(fallback.status,201);
+ assert.equal(fallback.moderation,'local');
+ assert.equal((await call(match+'chat',{text:'You are an idiot'},fallbackFan.token)).status,422);
+ assert.equal((await call('/api/auth/logout',{},fallbackFan.token)).signedOut,true);
+ assert.equal((await call('/api/me',undefined,fallbackFan.token)).status,401);
 });

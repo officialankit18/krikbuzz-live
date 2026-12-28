@@ -15,5 +15,7 @@ A transaction inserts each ball, updates over points and enqueues commentary whe
 ## Grounding
 The server calculates top scorer, total, run rate and target. Q&A exposes only these prepared answer choices and an unknown answer. The model chooses a key, so it cannot insert its own figures. Commentary uses choices derived from one delivery with factual text immediately available. Retry jobs persist after failed commentary calls. Summaries accept only three distinct identifiers from the completed innings.
 
+Chat applies a local abuse filter before AI moderation. Provider failures use the same local filter and label the send result; this preserves chat availability with reduced moderation coverage. An HTTP 429 pauses provider calls for five minutes before retrying. A production system should supply sufficient AI quota and a dedicated moderation service. The profile endpoint aggregates per-user predictions, points and chat counts from SQLite and reads the user through the bearer session.
+
 ## Scaling walkthrough
 A single event loop serializes writes and replay. Very large replays delay live delivery. At 100,000 fans, socket memory, outbound bandwidth, synchronous DB access and replay queues need load measurement. For multiple instances use a single elected simulator, shared transactional storage and Redis fan-out. Capture a replay watermark and buffer newer publications while replaying to it. Recheck gaps against durable storage. Share rate limits across replicas. Load-test the deployed topology before promising latency.

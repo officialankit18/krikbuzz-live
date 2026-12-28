@@ -20,6 +20,7 @@
 - [x] Passwords hashed with scrypt.
 - [x] Fan and admin permissions enforced on the server.
 - [x] Invalid or expired bearer tokens rejected.
+- [x] Signed-in profile displays identity, points, predictions and chat count; name changes and session revocation pass local API tests.
 - [~] Google Identity Services button and backend ID token verification implemented. Local Google Cloud origin authorization is pending.
 
 ## M2 Live feed and score
@@ -49,7 +50,8 @@
 - [x] Match chat stored in SQLite and broadcast over WebSocket.
 - [x] Per-user limit is five messages in ten seconds.
 - [x] Abuse rejection responds with HTTP 422 and the blocked message stays out of stored chat. Both checks use the contract test fixture.
-- [~] Gemini moderation is implemented. Repeated Gemini calls hit HTTP 429, so sustained real-provider moderation is not verified. Provider failures return 503 and block chat.
+- [x] A quota failure test verifies chat remains usable with a labelled local abuse filter; obvious abuse still returns HTTP 422.
+- [~] Gemini moderation is implemented, but the current key returns HTTP 429 RESOURCE_EXHAUSTED. Sustained provider moderation needs available quota. The local filter is less comprehensive.
 
 ## M6 AI
 - [x] Per-ball commentary uses delivery facts only and is queued after live ball broadcast.
@@ -62,6 +64,7 @@
 ## M7 Product quality
 - [x] Responsive mobile scoreboard and ball feed.
 - [x] Predictions, standings, chat, Ask, schedule and results UI.
+- [x] Signed-in header profile menu with name editing and account stats.
 - [x] Loading, empty and connection/error messages are present.
 - [x] Visible reconnect state and last-score browser cache.
 - [x] Keyboard focus styles and labelled controls are present.

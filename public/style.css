@@ -84,3 +84,23 @@ header nav a.active{background:#e8e7fb;color:#193f8e}
 #batting{display:flex;align-items:center;gap:.25em}
 #batting .country-flag{width:20px;height:20px}
 @media(max-width:700px){.match-title{max-width:100%;font-size:clamp(29px,8vw,45px)}.hero-team .country-flag{width:30px;height:30px}}
+#account{display:inline-flex;align-items:center;gap:9px;max-width:210px;white-space:nowrap}
+#account>span:last-child{overflow:hidden;text-overflow:ellipsis}
+.account-avatar,.profile-avatar{display:grid;place-items:center;flex:none;border-radius:50%;font-weight:800;background:#f5b69e;color:#252849}
+.account-avatar{width:27px;height:27px;font-size:11px}
+#profileModal{width:min(440px,92%);padding:28px;border:1px solid #dedeee;box-shadow:0 28px 80px #15264d50}
+.profile-head{display:flex;align-items:center;gap:15px}
+.profile-head .kicker{margin:0;color:#66718f}
+.profile-head h2{margin:0 0 3px;letter-spacing:-.04em}
+.profile-avatar{width:58px;height:58px;font-size:22px;background:linear-gradient(135deg,#8db9f0,#e9e8f8)}
+#profileClose{margin-left:auto;align-self:start;width:34px;height:34px;padding:0;background:#f0f1f8;color:#252849}
+.profile-role{display:inline-block;padding:2px 9px;border-radius:20px;background:#e9e8f8;color:#424b74;font-size:12px;font-weight:750}
+.profile-email{margin:16px 0;color:#52607d;overflow-wrap:anywhere}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 24px}
+.profile-stats>div{display:flex;flex-direction:column;align-items:center;padding:14px 5px;border-radius:14px;background:#f1f4fc}
+.profile-stats strong{font-size:25px;line-height:1.2;color:#293b7c}
+.profile-stats span{font-size:12px;color:#56617d}
+#profileForm button{width:100%}
+#profileStatus{min-height:20px}
+#profileSignout{width:100%;margin-top:14px;background:#f4e5e4;color:#773c3b}
+#profileSignout:hover{background:#f0d8d5}

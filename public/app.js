@@ -1,9 +1,9 @@
 const $ = id => document.getElementById(id);
 const base='/api/matches/demo/';
-let token=sessionStorage.token||'', seq=0, state, next, signup=false, socket;
+let token=sessionStorage.token||'', user=null, seq=0, state, next, signup=false, socket;
 const rows=new Map();
-async function api(url,data){
- const response=await fetch(url,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:data?JSON.stringify(data):undefined});
+async function api(url,data,method){
+ const response=await fetch(url,{method:method||(data?'POST':'GET'),headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:data?JSON.stringify(data):undefined});
  const value=await response.json();
  if(!response.ok)throw Error(value.error||'Request failed');
  return value;
@@ -68,15 +68,54 @@ async function sync(){
 }
 function retry(){$('connection').textContent='Reconnecting…';setTimeout(sync,1500);}
 try{if(localStorage.score)paint(JSON.parse(localStorage.score));}catch{}
-function account(){$('account').textContent=token?'Sign out':'Sign in ↗';}
+function initials(name){return name.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('').toUpperCase();}
+function account(){
+ const button=$('account');
+ button.replaceChildren();
+ if(!token){button.textContent='Sign in ↗';button.setAttribute('aria-label','Sign in');return;}
+ const avatar=document.createElement('span');avatar.className='account-avatar';avatar.textContent=initials(user?.name||'Fan');
+ const name=document.createElement('span');name.textContent=user?.name||'My profile';
+ button.append(avatar,name);button.setAttribute('aria-label','Open profile for '+(user?.name||'your account'));
+}
+function showProfile(data){
+ user=data.user;account();
+ $('profileAvatar').textContent=initials(user.name);
+ $('profileRole').textContent=user.role==='admin'?'Admin':'Fan';
+ $('profileEmail').textContent=user.email;
+ $('profileForm').elements.name.value=user.name;
+ $('profilePoints').textContent=data.stats.points;
+ $('profilePredictions').textContent=data.stats.predictions;
+ $('profileMessages').textContent=data.stats.messages;
+}
+async function refreshProfile(){
+ try{showProfile(await api('/api/me'));}
+ catch(error){if(error.message==='Please sign in'){delete sessionStorage.token;token='';user=null;account();}else $('profileStatus').textContent='Could not load profile. Try again.';}
+}
 account();
-$('account').onclick=()=>{if(token){delete sessionStorage.token;token='';account();}else $('modal').showModal();};
+if(token)void refreshProfile();
+$('account').onclick=()=>{if(token){$('profileModal').showModal();void refreshProfile();}else $('modal').showModal();};
+$('profileClose').onclick=()=>$('profileModal').close();
+$('profileSignout').onclick=async()=>{
+ try{await api('/api/auth/logout',{},'POST');}catch{}
+ delete sessionStorage.token;token='';user=null;account();$('profileModal').close();
+};
+$('profileForm').onsubmit=async event=>{
+ event.preventDefault();$('profileStatus').textContent='Saving…';
+ try{
+  showProfile(await api('/api/me',{name:event.target.elements.name.value},'PATCH'));
+  for(const chat of chats)if(chat.userId===user.id)chat.name=user.name;
+  showChats();
+  void api(base+'leaderboard').then(board=>leaders(board.entries)).catch(()=>{});
+  $('profileStatus').textContent='Name updated.';
+ }
+ catch(error){$('profileStatus').textContent=error.message;}
+};
 $('close').onclick=()=>$('modal').close();
 $('switch').onclick=()=>{signup=!signup;$('nameLabel').hidden=!signup;$('auth').elements.name.required=signup;$('submitAuth').textContent=$('title').textContent=signup?'Create account':'Sign in';$('switch').textContent=signup?'Use existing account':'Create account';};
-$('auth').onsubmit=async e=>{e.preventDefault();try{const r=await api('/api/auth/'+(signup?'signup':'login'),Object.fromEntries(new FormData(e.target)));token=sessionStorage.token=r.token;account();e.target.reset();$('authResult').textContent='';$('modal').close();}catch(err){$('authResult').textContent=err.message;}};
+$('auth').onsubmit=async e=>{e.preventDefault();try{const r=await api('/api/auth/'+(signup?'signup':'login'),Object.fromEntries(new FormData(e.target)));token=sessionStorage.token=r.token;user=r.user;account();void refreshProfile();e.target.reset();$('authResult').textContent='';$('modal').close();}catch(err){$('authResult').textContent=err.message;}};
 async function action(path,data,id,done){if(!token){$('modal').showModal();return;}$(id).textContent='Sending…';try{const r=await api(base+path,data);$(id).textContent=done(r);}catch(err){$(id).textContent=err.message;}}
 $('buckets').onclick=e=>{if(e.target.tagName==='BUTTON'&&next){const bet={...next,bucket:e.target.textContent};action('predictions',bet,'prediction',()=> 'Saved '+bet.bucket+' for over '+bet.over+'.');}};
-for(const key of ['ask','chat'])$(key).onsubmit=e=>{e.preventDefault();action(key,Object.fromEntries(new FormData(e.target)),key+'Result',r=>{if(key==='chat')e.target.reset();return r.answer||'Sent';});};
+for(const key of ['ask','chat'])$(key).onsubmit=e=>{e.preventDefault();action(key,Object.fromEntries(new FormData(e.target)),key+'Result',r=>{if(key==='chat'){e.target.reset();return r.moderation==='local'?'Sent · local safety filter active; AI moderation unavailable.':'Sent';}return r.answer||'Sent';});};
 const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(Speech){$('voice').hidden=false;$('voice').onclick=()=>{const rec=new Speech();rec.lang='en-IN';rec.onresult=e=>{$('ask').elements.question.value=e.results[0][0].transcript;};rec.onerror=()=>$('askResult').textContent='Microphone unavailable. Type your question.';rec.start();};}
 sync();
@@ -102,7 +141,7 @@ if('PushManager' in window && 'serviceWorker' in navigator){
   if(!clientId)return;
   const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;
   script.onload=()=>{google.accounts.id.initialize({client_id:clientId,callback:async response=>{
-   try{const result=await api('/api/auth/google',{credential:response.credential});token=sessionStorage.token=result.token;account();$('modal').close();}
+   try{const result=await api('/api/auth/google',{credential:response.credential});token=sessionStorage.token=result.token;user=result.user;account();void refreshProfile();$('modal').close();}
    catch(error){$('authResult').textContent=error.message;}
   }});google.accounts.id.renderButton($('googleButton'),{theme:'outline',size:'large',width:300});};
   document.head.append(script);
