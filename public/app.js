@@ -122,7 +122,7 @@ function initials(name){return name.trim().split(/\s+/).slice(0,2).map(part=>par
 function account(){
  const button=$('account');
  button.replaceChildren();
- if(!token){button.textContent='Sign in ↗';button.setAttribute('aria-label','Sign in');return;}
+ if(!token){button.textContent='Sign in';button.setAttribute('aria-label','Sign in');return;}
  const avatar=document.createElement('span');avatar.className='account-avatar';avatar.textContent=initials(user?.name||'Fan');
  const name=document.createElement('span');name.textContent=user?.name||'My profile';
  button.append(avatar,name);button.setAttribute('aria-label','Open profile for '+(user?.name||'your account'));

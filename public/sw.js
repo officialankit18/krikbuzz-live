@@ -1,4 +1,4 @@
-const cacheName='krikbuzz-shell-v15';
+const cacheName='krikbuzz-shell-v16';
 const pages=['/','/match','/schedule','/standings','/feed','/predictions','/leaderboard','/chat','/ask'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(['/','/style.css','/app.js','/pitch.js','/logo.png','/flags/in.svg','/flags/au.svg','/flags/nz.svg','/flags/za.svg','/flags/eng.svg']))));
 self.addEventListener('fetch',event=>{
