@@ -347,3 +347,27 @@ dialog{background:#fff;color:#153b61;border:1px solid #cee5f4;box-shadow:0 24px 
 .brand{display:grid;place-items:center;flex:none;width:110px;height:92px;overflow:hidden;border-radius:12px}
 .brand img{display:block;width:110px;height:110px;object-fit:contain;transform:scale(1.2)}
 @media(max-width:700px){.brand{width:80px;height:70px}.brand img{width:80px;height:80px;transform:scale(1.2)}}
+/* Red-orange accent for live action and key choices */
+:root{--accent:#e85d37;--accent-dark:#9d351e;--accent-soft:#fff0e9}
+header nav a.active{box-shadow:inset 0 -3px 0 var(--accent)}
+.bottom-nav a.active{color:#b84629}
+.status-dot,.tag i,.pitch-live span{background:var(--accent);box-shadow:0 0 0 4px #ffd8ca}
+.pitch-live{color:var(--accent-dark)}
+.mobile-score{background:linear-gradient(125deg,#fff 0%,#e3f4ff 65%,#fff2eb 100%)}
+.mobile-scoreline strong{color:#145d91}
+.mobile-recent span.boundary,.mobile-recent span.wicket{background:#c94f31;color:#fff}
+.mobile-predict{border-top:3px solid var(--accent);background:linear-gradient(135deg,#fff,#eaf7ff 75%,#fff1e9)}
+.mobile-buckets button.selected,.page.panel #buckets button.selected{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-dark)}
+.mobile-card-head a:hover,.fixture-link:hover,.schedule-intro a:hover{color:var(--accent-dark)}
+.mobile-predict output,#prediction{color:var(--accent-dark)}
+.page.panel .fixture-filters button[aria-pressed="true"]{background:#b94b2a;color:#fff}
+.fixture-badge.live{background:var(--accent-soft);color:var(--accent-dark)}
+.chip.boundary,#pitchResult.boundary,#pitchResult.wicket{background:#cc5433;color:#fff}
+.pitch-progress span{background:linear-gradient(90deg,#258dc9,var(--accent))}
+.rules-strip{background:var(--accent-soft);color:var(--accent-dark)}
+.vote-track span{background:linear-gradient(90deg,#61b8e9,var(--accent))}
+.rank-summary,.leader-row:first-child{background:linear-gradient(110deg,#e4f5ff,#fff1e9)}
+.leader-row:first-child .leader-rank{color:var(--accent-dark)}
+.leader-you{outline-color:var(--accent)}
+.ask-bubble.question{background:var(--accent-soft);color:var(--accent-dark)}
+.page.panel button:hover,#mobileAskForm button:hover{background:#b94b2a;color:#fff}
