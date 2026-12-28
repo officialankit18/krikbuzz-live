@@ -66,7 +66,7 @@
 
 ## M7 Product quality
 - [x] Responsive mobile scoreboard and ball feed.
-- [~] Phone dashboard adds score, latest ball, recent deliveries, prediction, Ask, chat preview, personal rank and bottom navigation; local browser visual check pending.
+- [~] Shared desktop and phone dashboard adds score, latest ball, recent deliveries, prediction, Ask, chat preview and personal rank; responsive browser visual check pending.
 - [x] Predictions, standings, chat, Ask, schedule and results UI.
 - [x] All eight header destinations have separate routes and direct-link coverage in the contract test.
 - [x] Signed-in header profile menu with name editing and account stats.
