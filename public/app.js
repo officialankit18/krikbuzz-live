@@ -75,9 +75,22 @@ function leaders(items){
  }));
  const own=items.findIndex(entry=>entry.id===user?.id);
  $('mobileRank').textContent=own<0?'See fan standings ↗':'Your rank #'+(own+1)+' · '+items[own].points+' points ↗';
+ $('rankSummary').textContent=own<0?'Predict the next over to join the rankings.':'Your rank #'+(own+1)+' · '+items[own].points+' points · '+items[own].played+' overs scored';
 }
 let chats=[];
-function showChats(){list('messages',chats,x=>x.name+' · '+x.text,'Start the match conversation.');$('messages').scrollTop=$('messages').scrollHeight;$('mobileChat').textContent=chats.length?chats.at(-1).name+': '+chats.at(-1).text:'Open match conversation ↗';}
+function showChats(){
+ const nodes=chats.length?chats.map(message=>{const item=document.createElement('li');item.className='chat-message'+(message.userId===user?.id?' own':'');const name=document.createElement('strong');name.textContent=message.name;const body=document.createElement('span');body.textContent=message.text;const time=document.createElement('small');time.textContent=new Intl.DateTimeFormat('en-IN',{hour:'numeric',minute:'2-digit'}).format(message.createdAt);item.append(name,body,time);return item;}):[document.createElement('li')];
+ if(!chats.length)nodes[0].textContent='Start the match conversation.';
+ $('messages').replaceChildren(...nodes);$('messages').scrollTop=$('messages').scrollHeight;$('mobileChat').textContent=chats.length?chats.at(-1).name+': '+chats.at(-1).text:'Open match conversation ↗';
+}
+async function refreshPredictions(){
+ try{const data=await api(base+'predictions');const counts=new Map(data.votes.map(row=>[row.bucket,row.count]));$('voteStatus').textContent=data.totalVotes+' real fan vote'+(data.totalVotes===1?'':'s')+' for the upcoming over';
+ $('voteBars').replaceChildren(...['0-5','6-10','11+'].map(bucket=>{const row=document.createElement('div');const label=document.createElement('span');label.textContent=bucket+' runs';const count=document.createElement('strong');count.textContent=(counts.get(bucket)||0)+' votes';const track=document.createElement('div');track.className='vote-track';const fill=document.createElement('span');fill.style.width=(data.totalVotes?100*(counts.get(bucket)||0)/data.totalVotes:0)+'%';track.append(fill);row.append(label,count,track);return row;}));
+ list('predictionHistory',data.history,row=>'Innings '+row.innings+' · Over '+row.over+' · '+row.bucket+' runs · '+(row.points==null?'Pending':row.points+' pts'),'Sign in to see your predictions.');
+ for(const button of $('buckets').children)button.classList.toggle('selected',button.textContent===data.mine?.bucket);
+ for(const button of $('mobileBuckets').children)button.classList.toggle('selected',button.dataset.bucket===data.mine?.bucket);
+ }catch{$('voteStatus').textContent='Fan votes unavailable. Retry after reconnecting.';}
+}
 async function sync(){
  try{
  if(!seq){const data=await api('/api/matches');const m=data.matches[0];paint(m.score);seq=Math.max(0,m.seq-40);}
@@ -85,11 +98,12 @@ async function sync(){
  socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?matchId=demo&since='+seq);
  socket.onmessage=async e=>{
  const m=JSON.parse(e.data);
- if(m.type==='ball'){delivery(m);if(!replaying)void refreshSeries();}
+ if(m.type==='ball'){delivery(m);if(!replaying){void refreshSeries();if(page==='predictions')void refreshPredictions();}}
  if(m.type==='ready'){
  replaying=false;if(replayScore){paint(replayScore);localStorage.score=JSON.stringify(replayScore);}
  $('connection').textContent='Live now';$('mobileConnection').textContent='WebSocket connected · Live';
  void refreshSeries();
+ if(page==='predictions')void refreshPredictions();
  try{const [board,history]=await Promise.all([api(base+'leaderboard'),api(base+'chat')]);leaders(board.entries);chats=Array.from(new Map([...history.messages,...chats].map(x=>[x.id,x])).values()).sort((a,b)=>a.id-b.id).slice(-80);showChats();}catch{$('chatResult').textContent='Could not load fan zone.';}
  }
  if(m.type==='commentary'&&rows.has(m.seq)){rows.get(m.seq).firstChild.textContent=m.commentary;if(m.seq===seq)$('mobileComment').textContent=m.commentary;}
@@ -114,6 +128,7 @@ function account(){
 function showProfile(data){
  user=data.user;account();
  if(lastLeaders.length)leaders(lastLeaders);
+ if(page==='predictions')void refreshPredictions();
  $('profileAvatar').textContent=initials(user.name);
  $('profileRole').textContent=user.role==='admin'?'Admin':'Fan';
  $('profileEmail').textContent=user.email;
@@ -148,12 +163,12 @@ $('profileForm').onsubmit=async event=>{
 $('close').onclick=()=>$('modal').close();
 $('switch').onclick=()=>{signup=!signup;$('nameLabel').hidden=!signup;$('auth').elements.name.required=signup;$('submitAuth').textContent=$('title').textContent=signup?'Create account':'Sign in';$('switch').textContent=signup?'Use existing account':'Create account';};
 $('auth').onsubmit=async e=>{e.preventDefault();try{const r=await api('/api/auth/'+(signup?'signup':'login'),Object.fromEntries(new FormData(e.target)));token=sessionStorage.token=r.token;user=r.user;account();void refreshProfile();e.target.reset();$('authResult').textContent='';$('modal').close();}catch(err){$('authResult').textContent=err.message;}};
-async function action(path,data,id,done){if(!token){$('modal').showModal();return;}$(id).textContent='Sending…';try{const r=await api(base+path,data);$(id).textContent=done(r);}catch(err){$(id).textContent=err.message;}}
+async function action(path,data,id,done){if(!token){$('modal').showModal();return;}$(id).textContent='Sending…';try{const r=await api(base+path,data);$(id).textContent=done(r);if(path==='predictions')void refreshPredictions();}catch(err){$(id).textContent=err.message;}}
 $('buckets').onclick=e=>{if(e.target.tagName==='BUTTON'&&next){const bet={...next,bucket:e.target.textContent};action('predictions',bet,'prediction',()=> 'Saved '+bet.bucket+' for over '+bet.over+'.');}};
  $('mobileBuckets').onclick=e=>{const button=e.target.closest('[data-bucket]');if(!button||!next)return;const bet={...next,bucket:button.dataset.bucket};action('predictions',bet,'mobilePrediction',()=>{for(const option of $('mobileBuckets').children)option.classList.toggle('selected',option===button);return 'Saved '+bet.bucket+' for over '+bet.over+'.';});};
  $('mobileAskForm').onsubmit=e=>{e.preventDefault();action('ask',Object.fromEntries(new FormData(e.target)),'mobileAskResult',r=>r.answer);};
  for(const button of document.querySelectorAll('[data-mobile-question]'))button.onclick=()=>{$('mobileQuestion').value=button.dataset.mobileQuestion;$('mobileAskForm').requestSubmit();};
-for(const key of ['ask','chat'])$(key==='ask'?'askForm':key).onsubmit=e=>{e.preventDefault();action(key,Object.fromEntries(new FormData(e.target)),key+'Result',r=>{if(key==='chat'){e.target.reset();return r.moderation==='local'?'Sent · local safety filter active; AI moderation unavailable.':'Sent';}return r.answer||'Sent';});};
+for(const key of ['ask','chat'])$(key==='ask'?'askForm':key).onsubmit=e=>{e.preventDefault();const payload=Object.fromEntries(new FormData(e.target));action(key,payload,key+'Result',r=>{if(key==='chat'){e.target.reset();return r.moderation==='local'?'Sent · local safety filter active; AI moderation unavailable.':'Sent';}const log=$('askConversation');log.querySelector('.ask-hint')?.remove();for(const [kind,content] of [['question',payload.question],['answer',r.answer]]){const bubble=document.createElement('p');bubble.className='ask-bubble '+kind;bubble.textContent=content;log.append(bubble);}log.scrollTop=log.scrollHeight;e.target.reset();return r.answer||'Sent';});};
 document.querySelector('.ask-prompts').addEventListener('click',event=>{
  const button=event.target.closest('[data-question]');
  if(!button)return;
@@ -285,3 +300,4 @@ document.querySelector('.fixture-filters').addEventListener('click',event=>{
 });
 refreshSeries();
 if(page==='schedule'){void refreshReal();setInterval(refreshReal,120000);}
+if(page==='predictions')void refreshPredictions();

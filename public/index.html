@@ -97,25 +97,30 @@
       <div id="summary" hidden><h2>Innings highlights</h2><ol id="highlights"></ol></div>
     </section>
     <section class="panel peach page" id="predict" data-page="predictions" hidden>
-      <p class="kicker">PREDICTION DESK</p><h1>Call the next over</h1>
+      <p class="kicker">PREDICTION DESK</p><h1>Call the next over</h1><p class="section-lead">Choose a runs bucket before the over begins. Your prediction locks when the first ball arrives.</p>
       <p id="upcoming">Waiting for the match…</p>
       <div id="buckets"><button>0-5</button><button>6-10</button><button>11+</button></div>
       <output id="prediction" role="status"></output>
+      <p class="rules-strip">🔒 Exact bucket +10 points · Adjacent bucket +3 points</p>
+      <h2>Fan voting distribution</h2><p id="voteStatus">Loading fan votes…</p><div id="voteBars" class="vote-bars"></div>
+      <h2>Your prediction history</h2><ol id="predictionHistory" class="prediction-history"><li>Sign in to see your history.</li></ol>
     </section>
     <section class="panel page" id="leaderboard" data-page="leaderboard" hidden>
       <p class="kicker">FAN STANDINGS</p><h1>Leaderboard</h1>
-      <p class="leader-intro">Simulated participants make predictions before each over. Points are awarded from completed overs using the same rules as fan predictions.</p>
+      <p class="leader-intro">Points update after each completed over. Simulated participants are labelled.</p>
+      <div class="rank-summary" id="rankSummary">Sign in and predict to earn your rank.</div>
       <ol id="leaders"></ol>
     </section>
     <section class="panel page" id="community" data-page="chat" hidden>
-      <p class="kicker">MATCH COMMUNITY</p><h1>Fan chat</h1>
+      <p class="kicker">MATCH COMMUNITY</p><h1>Fan chat</h1><p class="section-lead">Join the live match conversation · 5 messages per 10 seconds</p>
       <ul id="messages"><li>Loading conversation…</li></ul>
       <form id="chat"><label>Message<input name="text" maxlength="500" required placeholder="Join the conversation"></label><button>Send</button></form>
       <output id="chatResult" role="status"></output>
     </section>
     <section class="panel lavender page" id="ask" data-page="ask" hidden>
       <p class="kicker">MATCH ASSISTANT</p><h1>Ask the match</h1>
-      <p>Answers come from the stored live match data.</p>
+      <p>Answers come from the stored live match data. Unsupported questions receive a clear refusal.</p>
+      <div id="askConversation" class="ask-conversation" role="log" aria-label="Match questions and answers"><p class="ask-hint">Ask about the score, top scorer, run rate or latest ball.</p></div>
       <div class="ask-prompts" aria-label="Suggested questions">
         <button type="button" data-question="What is the current score?">Current score</button>
         <button type="button" data-question="Who is the top scorer?">Top scorer</button>

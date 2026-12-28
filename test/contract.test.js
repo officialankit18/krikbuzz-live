@@ -72,6 +72,10 @@ test('API contract, permissions, over scoring, ordered replay and 50-client fano
  const prediction={innings:1,over:1,bucket:'6-10'};
  const duplicate=await Promise.all([call(match+'predictions',prediction,fan.token),call(match+'predictions',prediction,fan.token)]);
  assert.deepEqual(duplicate.map(response=>response.status).sort(),[201,409]);
+ const predictionView=await call(match+'predictions',undefined,fan.token);
+ assert.equal(predictionView.totalVotes,1);
+ assert.equal(predictionView.mine.bucket,'6-10');
+ assert.equal(predictionView.history[0].points,null);
  const otherFans=[];
  for(const [index,bucket] of ['0-5','11+'].entries()){
   const account=await call('/api/auth/signup',{email:'bucket-'+index+'@test.local',name:'Bucket '+bucket,password:'test-fan-123'});

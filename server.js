@@ -318,6 +318,13 @@ async function route(req,res) {
    }
    if(req.method==='GET' && action==='leaderboard') return send({entries:leaderboard()});
    if(req.method==='GET' && action==='chat') return send({messages:db.prepare("SELECT c.*,u.name FROM chat c JOIN users u ON u.id=c.userId WHERE matchId='demo' ORDER BY c.id DESC LIMIT 80").all().reverse()});
+   if(req.method==='GET' && action==='predictions') {
+    let viewer=null;try{viewer=auth(req);}catch{}
+    const upcoming=nextOpenOver();
+    const votes=db.prepare(`SELECT p.bucket,COUNT(*) count FROM predictions p JOIN users u ON u.id=p.userId WHERE p.matchId='demo' AND p.innings=? AND p.over=? AND u.email NOT LIKE 'demo-%@krikbuzz.invalid' GROUP BY p.bucket`).all(upcoming.innings,upcoming.over);
+    const history=viewer?db.prepare("SELECT innings,over,bucket,points FROM predictions WHERE matchId='demo' AND userId=? ORDER BY id DESC LIMIT 12").all(viewer.id):[];
+    return send({upcoming,votes,totalVotes:votes.reduce((total,row)=>total+row.count,0),mine:history.find(row=>row.innings===upcoming.innings&&row.over===upcoming.over)||null,history});
+   }
    if(req.method!=='POST') throw fail(405,'Method not allowed');
    const user=auth(req);
    if(action==='simulate') {if(user.role!=='admin') throw fail(403,'Admin role required');return send(simulate());}
