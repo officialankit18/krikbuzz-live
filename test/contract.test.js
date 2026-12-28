@@ -59,6 +59,9 @@ test('API contract, permissions, over scoring, ordered replay and 50-client fano
   assert.equal(response.status,200);
   assert.match(await response.text(),new RegExp('data-page="'+page.slice(1)+'"'));
  }
+ const logo=await fetch(url+'/logo.png');
+ assert.equal(logo.status,200);
+ assert.match(logo.headers.get('content-type'),/^image\/png/);
  const fan=await call('/api/auth/signup',{email:'fan@test.local',name:'Fan',password:'test-fan-123',role:'admin'});
  assert.equal(fan.user.role,'fan');
  assert.equal((await call('/api/me')).status,401);

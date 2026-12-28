@@ -1,6 +1,8 @@
 # Krikbuzz Live
 A mobile cricket match centre with an always-running India vs Australia T20 simulation. The header opens separate Live match, Schedule, Points table, Ball by ball, Predictions, Leaderboard, Fan chat and Ask AI pages. Open match data without signing in. Sign in to predict an over, chat or ask a question.
 
+The header, favicon, PWA icon and wicket notifications use the supplied Krikbuzz Live logo asset in `public/logo.png`.
+
 The match page presents the same scorecard, recent-ball chips, latest commentary, prediction controls, grounded Ask form, chat preview and personal leaderboard rank on desktop and phones. Cards form a wider grid on desktop and a single column on phones. The pitch animation appears below the cards. A fixed bottom bar opens the five main fan destinations on phones; the desktop header offers all page links. Each figure comes from the same simulator, chat and leaderboard endpoints as the full pages.
 
 The full Predictions page shows the next over, real fan votes by bucket, and a signed-in fan's recent predictions and awarded points. Fan Chat uses live message bubbles and keeps the existing five-per-ten-seconds limit and moderation. Ask displays the current session's question and grounded answer together. Leaderboard highlights the signed-in fan's rank. All pages share a responsive sky-blue and white theme.

@@ -380,9 +380,9 @@ async function route(req,res) {
    }
   }
   const pages=['/','/match','/schedule','/standings','/feed','/predictions','/leaderboard','/chat','/ask'];
-  if(req.method==='GET' && [...pages, '/app.js','/style.css','/pitch.js','/sw.js','/manifest.webmanifest','/icon.svg','/flags/in.svg','/flags/au.svg','/flags/nz.svg','/flags/za.svg','/flags/eng.svg'].includes(path)) {
+  if(req.method==='GET' && [...pages, '/app.js','/style.css','/pitch.js','/sw.js','/manifest.webmanifest','/icon.svg','/logo.png','/flags/in.svg','/flags/au.svg','/flags/nz.svg','/flags/za.svg','/flags/eng.svg'].includes(path)) {
    const file=pages.includes(path)?'index.html':path.slice(1);
-   res.writeHead(200,{'Content-Type':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':file.endsWith('.webmanifest')?'application/manifest+json':'application/javascript','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; style-src 'self' https://accounts.google.com/gsi/style; img-src 'self' data:; script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; base-uri 'none'; frame-ancestors 'none'"});
+   res.writeHead(200,{'Content-Type':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.css')?'text/css':file.endsWith('.png')?'image/png':file.endsWith('.svg')?'image/svg+xml':file.endsWith('.webmanifest')?'application/manifest+json':'application/javascript','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; connect-src 'self' ws: wss: https://accounts.google.com/gsi/; style-src 'self' https://accounts.google.com/gsi/style; img-src 'self' data:; script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; base-uri 'none'; frame-ancestors 'none'"});
    return res.end(readFileSync(resolve(root,'public',file)));
   }
   throw fail(404,'Not found');
