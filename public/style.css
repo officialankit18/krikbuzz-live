@@ -371,3 +371,20 @@ header nav a.active{box-shadow:inset 0 -3px 0 var(--accent)}
 .leader-you{outline-color:var(--accent)}
 .ask-bubble.question{background:var(--accent-soft);color:var(--accent-dark)}
 .page.panel button:hover,#mobileAskForm button:hover{background:#b94b2a;color:#fff}
+.mobile-kicker,.page.panel .kicker{color:#b6472b}
+.mobile-card-head h2::first-letter{color:var(--accent)}
+.mobile-scoreline span{color:#b54b30}
+.mobile-metrics b{color:#176fa9}
+.mobile-metrics span:nth-child(2) b{color:var(--accent-dark)}
+.mobile-link{border-left:3px solid #ec8468}
+.mobile-link:hover{background:linear-gradient(105deg,#fff,#fff0e9)}
+.mobile-prompts button:hover,.page.panel .ask-prompts button:hover{background:var(--accent-soft);border-color:#ef9d82;color:var(--accent-dark)}
+.page.panel h1{position:relative;padding-bottom:12px}
+.page.panel h1::after{content:"";position:absolute;bottom:0;left:0;width:44px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent),#ffb181)}
+.fixture-title::first-letter{color:var(--accent-dark)}
+.fixture-badge.upcoming{background:#e5f4ff;color:#196897}
+.leader-points{color:#ad4428}
+.leader-badge{background:var(--accent-soft);color:var(--accent-dark)}
+.profile-stats>div:first-child{background:var(--accent-soft)}
+.profile-stats>div:first-child strong{color:var(--accent-dark)}
+#profileSignout:hover{background:var(--accent-soft);color:var(--accent-dark)}
